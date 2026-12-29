@@ -48,13 +48,13 @@ const VIDEOS = {
 - Si un campo queda vacío (''), se muestra la muestra gráfica realista del material.
  */
 const FOTOS = {
-  negroBrasil: '',
-  carrara: '',
-  grisMara: '',
-  inox: '',
-  color: '',
-  anodizado: '',
-  frentes: '',
+  negroBrasil: '/fotos/negro-brasil.jpg',
+  carrara: '/fotos/carrara.jpg',
+  grisMara: '/fotos/gris-mara.jpg',
+  inox: '/fotos/inox.jpg',
+  color: '/fotos/color.jpg',
+  anodizado: '/fotos/anodizado.jpg',
+  frentes: '/fotos/anodizado.jpg',
 };
 
 type EstadoEnvio = 'idle' | 'enviando' | 'ok' | 'error';
