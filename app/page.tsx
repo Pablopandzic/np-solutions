@@ -18,28 +18,27 @@ const LIMITE_BYTES = LIMITE_MB * 1024 * 1024;
 const EXTENSIONES = ['.pdf', '.dxf', '.dwg', '.step', '.stp', '.png', '.jpg', '.jpeg'];
 
 /*
- * LOGO
- * Exportá solo el símbolo "NP" (sin el texto de abajo) en PNG con fondo transparente
- * y guardalo como public/logo-np.png. Mientras no exista, se muestra un "NP" con los colores del logo.
+- LOGO
+- Exportá solo el símbolo "NP" (sin el texto de abajo) en PNG con fondo transparente
+- y guardalo como public/logo-np.png. Mientras no exista, se muestra un "NP" con los colores del logo.
  */
 const LOGO = '/logo-np.png';
 
 /*
- * VIDEO DE PORTADA
- * Si grabás un clip del láser trabajando (10 a 20 s, MP4, 720p, sin audio, menos de 5 MB),
- * subilo a public/videos/ y escribí la ruta acá. Ejemplo:  hero: '/videos/laser.mp4'
- * Si queda vacío (''), se muestra la animación de grabado láser.
+- VIDEO DE PORTADA
+- Si grabás un clip del láser trabajando (10 a 20 s, MP4, 720p, sin audio, menos de 5 MB),
+- subilo a public/videos/ y escribí la ruta acá. Ejemplo:  hero: '/videos/laser.mp4'
+- Si queda vacío (''), se muestra la animación intercalada de acero y piedra.
  */
 const VIDEOS = {
   hero: '',
 };
 
 /*
- * FOTOS
- * Para usar fotos propias, subilas a la carpeta public/fotos/ del proyecto
- * y escribí acá la ruta. Ejemplo:  inox: '/fotos/inox.jpg'
- * Si un campo queda vacío (''), se muestra la muestra gráfica del material.
- * La foto de "frentes" aparece debajo del tablero interactivo.
+- FOTOS
+- Para usar fotos propias, subilas a la carpeta public/fotos/ del proyecto
+- y escribí acá la ruta. Ejemplo:  inox: '/fotos/inox.jpg'
+- Si un campo queda vacío (''), se muestra la muestra gráfica del material.
  */
 const FOTOS = {
   frentes: '',
@@ -50,17 +49,28 @@ const FOTOS = {
   pintada: '',
   plastico: '',
   piedra: '',
+  carrara: '',
+  grisMara: '',
 };
 
 type EstadoEnvio = 'idle' | 'enviando' | 'ok' | 'error';
-type TipoMuestra = 'inox' | 'color' | 'anodizado' | 'pintada' | 'plastico' | 'piedra';
+type TipoMuestra =
+  | 'inox'
+  | 'color'
+  | 'anodizado'
+  | 'pintada'
+  | 'plastico'
+  | 'piedra'
+  | 'carrara'
+  | 'grisMara';
 type EstadoTablero = 'detenido' | 'marcha' | 'alarma';
+type VariedadPiedra = 'negroBrasil' | 'carrara' | 'grisMara';
 
 const ENLACES: Array<{ href: string; texto: string; soloMovil?: boolean }> = [
   { href: '#servicios', texto: 'Servicios' },
+  { href: '#aceros', texto: 'Aceros' },
+  { href: '#piedra', texto: 'Piedra' },
   { href: '#materiales', texto: 'Materiales' },
-  { href: '#frentes', texto: 'Frentes de tablero' },
-  { href: '#funeraria', texto: 'Funeraria' },
   { href: '#industrias', texto: 'Industrias' },
   { href: '#proceso', texto: 'Cómo trabajamos', soloMovil: true },
 ];
@@ -76,42 +86,55 @@ const DATOS_CLAVE: Array<{
   prefijo?: string;
   sufijo?: string;
 }> = [
+  { valor: 'Acero y Piedra', texto: 'Dos divisiones especializadas bajo el mismo techo' },
   { prefijo: '±', numero: 0.1, desde: 2, decimales: 1, sufijo: ' mm', texto: 'Precisión en piezas mecanizadas' },
-  { valor: 'Permanente', texto: 'Marcado resistente a la abrasión y la intemperie' },
-  { valor: 'Llave en mano', texto: 'Un solo interlocutor para todo el proyecto' },
-  { valor: 'Pilar, Bs. As.', texto: 'Taller propio' },
+  { valor: 'Permanente', texto: 'Marcado láser MOPA y bajo relieve CNC aptos para exterior' },
+  { valor: 'Pilar, Bs. As.', texto: 'Taller propio con envíos a todo el país' },
 ];
 
-const SERVICIOS_ESPECIALIDAD = [
+const SERVICIOS_ACERO = [
   {
-    titulo: 'Grabado y marcado láser',
-    texto: 'Textos, logos, números de serie, códigos QR y DataMatrix sobre metal, plástico y piedra, con marcado permanente y alta definición.',
+    titulo: 'Grabado láser MOPA en acero inoxidable',
+    texto: 'Recocido en frío (negro profundo sin bajo relieve) o grabado con surco en AISI 304 y 316L. Textos, logos, números de serie, QR y DataMatrix.',
   },
   {
-    titulo: 'Mecanizado CNC',
-    texto: 'Ruteo, fresado y perforado de plásticos técnicos, aluminio y piedra, con terminación prolija y medidas según plano.',
+    titulo: 'Grabado en color sobre inoxidable',
+    texto: 'Colores por oxidación controlada sin tintas ni solventes: dorados, azules, violetas y turquesas para identificación visual y logos.',
   },
   {
-    titulo: 'Frentes de tablero',
-    texto: 'Mecanizado y rotulación en la misma pieza: cada texto queda alineado con su orificio.',
+    titulo: 'Frentes de tablero y aluminio',
+    texto: 'Mecanizado CNC y rotulación láser en la misma pieza: cada texto queda exactamente alineado con su orificio.',
   },
   {
-    titulo: 'Trabajos en piedra',
-    texto: 'Grabado y mecanizado de letras, fechas y símbolos en granito y mármol, con relleno de pintura.',
+    titulo: 'Fabricación metálica integral',
+    texto: 'Corte láser de chapa, plegado, torneado y pintura industrial para entregar el conjunto terminado de un solo proveedor.',
   },
 ];
 
-const SERVICIOS_INTEGRALES = [
-  { titulo: 'Corte láser de chapa', texto: 'Piezas planas en acero al carbono, inoxidable y aluminio según tu plano.' },
-  { titulo: 'Plegado', texto: 'Gabinetes, soportes y piezas de chapa plegada.' },
-  { titulo: 'Torneado', texto: 'Bujes, ejes y piezas de revolución.' },
-  { titulo: 'Pintura industrial', texto: 'Terminación de alta calidad para interior y exterior, en el color que necesites.' },
+const SERVICIOS_PIEDRA = [
+  {
+    titulo: 'Grabado y bajo relieve CNC en piedra',
+    texto: 'Mecanizado de letras, fechas, escudos y diseños complejos en granito Negro Brasil, Gris Mara y mármol Carrara.',
+  },
+  {
+    titulo: 'Terminación con relleno epoxi liso',
+    texto: 'Base de grabado lisa y relleno con pintura o resina de alta adherencia, pensada para resistir sol, lluvia e intemperie.',
+  },
+  {
+    titulo: 'Placas conmemorativas y funerarias',
+    texto: 'Lápidas, placas para nichos y columbarios, señalética para cementerios parque y tercerización de grabado para marmolerías.',
+  },
+  {
+    titulo: 'Señalética arquitectónica y comercial',
+    texto: 'Placas institucionales, numeración, cartelería exterior en piedra natural y piezas unitarias o en serie según plano.',
+  },
 ];
 
 const MATERIALES: Array<{
   muestra: TipoMuestra;
   foto: string;
   nombre: string;
+  categoria: 'Acero y metal' | 'Piedra' | 'Plástico técnico';
   resultado: string;
   descripcion: string;
   usos: string;
@@ -120,137 +143,164 @@ const MATERIALES: Array<{
     muestra: 'inox',
     foto: FOTOS.inox,
     nombre: 'Acero inoxidable',
-    resultado: 'Marcado oscuro y grabado profundo',
+    categoria: 'Acero y metal',
+    resultado: 'Marcado negro y grabado profundo',
     descripcion:
-      'Marcado por recocido sin quitar material, o grabado con surco para piezas expuestas a la abrasión. Números de serie, códigos QR y DataMatrix.',
-    usos: 'Válvulas, equipos de proceso, placas de identificación',
-  },
-  {
-    muestra: 'color',
-    foto: FOTOS.color,
-    nombre: 'Grabado en color sobre inoxidable',
-    resultado: 'Colores por oxidación controlada',
-    descripcion:
-      'Logramos colores sobre el acero inoxidable sin tintas ni solventes: dorados, violetas, azules y turquesas.',
-    usos: 'Identificación visual, logos, piezas decorativas',
-  },
-  {
-    muestra: 'anodizado',
-    foto: FOTOS.anodizado,
-    nombre: 'Aluminio anodizado',
-    resultado: 'Alto contraste, lectura a distancia',
-    descripcion:
-      'Rotulación nítida y permanente sobre aluminio anodizado, ideal para frentes de tablero, placas y escalas.',
-    usos: 'Tableristas, carteles técnicos, placas de características',
-  },
-  {
-    muestra: 'pintada',
-    foto: FOTOS.pintada,
-    nombre: 'Chapa pintada',
-    resultado: 'Grabado que deja el metal a la vista',
-    descripcion:
-      'Retiramos la pintura con precisión y el texto queda en metal brillante sobre el color de la pieza.',
-    usos: 'Gabinetes, puertas de tablero, carcasas',
-  },
-  {
-    muestra: 'plastico',
-    foto: FOTOS.plastico,
-    nombre: 'Plásticos de ingeniería',
-    resultado: 'Marcado nítido y mecanizado CNC',
-    descripcion:
-      'Marcado sin deformar la pieza en ABS, policarbonato y poliamidas; ruteo y fresado de POM, PEAD, Grilon y acrílico.',
-    usos: 'Gabinetes, conectores, piezas técnicas',
+      'Recocido en frío sin quitar material o grabado con surco para abrasión severa en AISI 304 y 316L.',
+    usos: 'Placas técnicas, válvulas, trazabilidad, señalética',
   },
   {
     muestra: 'piedra',
     foto: FOTOS.piedra,
-    nombre: 'Granito y mármol',
-    resultado: 'Grabado y mecanizado en piedra',
+    nombre: 'Granito Negro Brasil',
+    categoria: 'Piedra',
+    resultado: 'Alto contraste en bajo relieve',
     descripcion:
-      'Letras, fechas y símbolos grabados o mecanizados en piedra, con relleno de pintura de alta calidad apta para exterior.',
-    usos: 'Lápidas, placas recordatorias, señalética',
+      'Superficie oscura de grano fino que resalta letras y símbolos mecanizados con relleno dorado, blanco o plateado.',
+    usos: 'Lápidas, placas conmemorativas, cartelería exterior',
+  },
+  {
+    muestra: 'color',
+    foto: FOTOS.color,
+    nombre: 'Color sobre inoxidable',
+    categoria: 'Acero y metal',
+    resultado: 'Colores por oxidación controlada',
+    descripcion:
+      'Tonos dorados, azules, violetas y turquesas generados con láser MOPA directamente sobre el acero, sin tintas.',
+    usos: 'Logos corporativos, identificación visual, piezas especiales',
+  },
+  {
+    muestra: 'carrara',
+    foto: FOTOS.carrara,
+    nombre: 'Mármol Carrara',
+    categoria: 'Piedra',
+    resultado: 'Bajo relieve clásico y elegante',
+    descripcion:
+      'Grabado CNC de trazo limpio con relleno liso apto para exterior o interior, manteniendo las vetas naturales de la piedra.',
+    usos: 'Placas institucionales, nichos, placas recordatorias',
+  },
+  {
+    muestra: 'anodizado',
+    foto: FOTOS.anodizado,
+    nombre: 'Aluminio anodizado y chapa',
+    categoria: 'Acero y metal',
+    resultado: 'Lectura nítida a distancia',
+    descripcion:
+      'Rotulación permanente en aluminio anodizado y retiro preciso de pintura sobre chapa para dejar el metal brillante a la vista.',
+    usos: 'Frentes de tablero, gabinetes, escalas y carcasas',
+  },
+  {
+    muestra: 'grisMara',
+    foto: FOTOS.grisMara || FOTOS.piedra,
+    nombre: 'Granito Gris Mara y plásticos',
+    categoria: 'Piedra',
+    resultado: 'Versatilidad para exterior y taller',
+    descripcion:
+      'Granito gris de alta durabilidad para placas y señalética en serie, además de ruteo CNC en POM, PEAD, ABS y acrílico.',
+    usos: 'Cementerios, señalética urbana, piezas técnicas',
   },
 ];
 
 type Material = (typeof MATERIALES)[number];
 
-const FICHA_FRENTES: Array<[string, string]> = [
-  ['Materiales', 'Aluminio anodizado, acero inoxidable, policarbonato, acrílico y ABS'],
-  ['Tolerancia', '±0,1 mm en el mecanizado'],
-  ['Archivos', 'DXF, DWG, PDF con cotas o croquis con la lista de componentes'],
-  ['Complementos', 'Corte de chapa, plegado y pintura del gabinete o la placa'],
+const FICHA_ACEROS: Array<[string, string]> = [
+  ['Materiales', 'Acero inoxidable AISI 304 / 316L, aluminio anodizado y chapa pintada'],
+  ['Técnica', 'Láser fibra MOPA (recocido en frío, color y grabado profundo) + CNC'],
+  ['Tolerancia', '±0,1 mm en perforado y alineación de frentes de tablero'],
+  ['Complementos', 'Corte láser de chapa, plegado, torneado y pintura industrial'],
 ];
 
-const TRABAJOS_FUNERARIOS = [
-  'Lápidas y placas recordatorias',
-  'Placas para nichos y columbarios',
-  'Señalética y numeración para cementerios',
-  'Tercerización de grabado para marmolerías',
+const FICHA_PIEDRA: Array<[string, string]> = [
+  ['Materiales', 'Granito Negro Brasil, Granito Gris Mara y Mármol Carrara'],
+  ['Técnica', 'Mecanizado CNC en bajo relieve y grabado de símbolos y tipografías'],
+  ['Terminación', 'Relleno epoxi liso con pintura apta para sol, lluvia y exterior'],
+  ['Producción', 'Piezas unitarias, series para marmolerías y señalética institucional'],
 ];
+
+const VARIEDADES_PIEDRA: Record<
+  VariedadPiedra,
+  { etiqueta: string; muestra: TipoMuestra; nota: string }
+> = {
+  negroBrasil: {
+    etiqueta: 'Negro Brasil',
+    muestra: 'piedra',
+    nota: 'Contraste máximo con relleno dorado o plateado, ideal para exterior.',
+  },
+  carrara: {
+    etiqueta: 'Mármol Carrara',
+    muestra: 'carrara',
+    nota: 'Estética clásica con bajo relieve oscuro liso y vetas naturales.',
+  },
+  grisMara: {
+    etiqueta: 'Gris Mara',
+    muestra: 'grisMara',
+    nota: 'Granito resistente y parejo, muy usado en placas en serie y señalética.',
+  },
+};
 
 const INDUSTRIAS = [
   {
-    titulo: 'Oil & Gas',
-    texto: 'Identificación de bridas, válvulas y placas de equipos con grabado profundo apto para intemperie.',
+    titulo: 'Oil & Gas y minería',
+    texto: 'Identificación de válvulas, bridas y equipos en acero inoxidable con grabado profundo resistente a abrasión e intemperie.',
   },
   {
-    titulo: 'Minería',
-    texto: 'Rotulación resistente a la abrasión, el polvo y la vibración para equipos y estructuras.',
+    titulo: 'Industria funeraria y marmolerías',
+    texto: 'Lápidas, placas para nichos y señalética en granito Negro Brasil, Gris Mara, Carrara y acero inoxidable.',
   },
   {
     titulo: 'Tableristas y energía',
-    texto: 'Frentes de tablero mecanizados y rotulados, placas de advertencia y carteles de identificación.',
+    texto: 'Frentes de tablero mecanizados y rotulados en aluminio anodizado, inoxidable o chapa pintada.',
+  },
+  {
+    titulo: 'Arquitectura y señalética',
+    texto: 'Placas institucionales, numeración exterior y cartelería permanente combinando piedra natural y acero.',
   },
   {
     titulo: 'Farmacéutica y alimentaria',
-    texto: 'Marcado sin remoción de material sobre acero inoxidable para la trazabilidad de piezas y equipos.',
-  },
-  {
-    titulo: 'Industria funeraria',
-    texto: 'Lápidas, placas recordatorias y señalética en piedra y metal, con pintura para exterior.',
+    texto: 'Marcado por recocido sin remoción de material sobre inoxidable para trazabilidad y limpieza.',
   },
   {
     titulo: 'Fabricantes de equipos',
-    texto: 'Placas de características, números de serie, logos y piezas mecanizadas para producción en serie.',
+    texto: 'Placas de características, códigos QR, números de serie y piezas mecanizadas para producción en serie.',
   },
 ];
 
 const PASOS = [
   {
     numero: '01',
-    titulo: 'Envío del plano',
-    texto: 'Mandanos tu archivo en DXF, DWG, STEP o PDF con cotas. Si no tenés plano, una foto con las medidas principales alcanza para empezar.',
+    titulo: 'Envío del plano o idea',
+    texto: 'Mandanos tu archivo en DXF, DWG, STEP o PDF. Para placas en piedra o acero, una foto o texto con las medidas alcanza para empezar.',
   },
   {
     numero: '02',
     titulo: 'Cotización formal',
-    texto: 'Te enviamos un presupuesto con plazo de entrega y condiciones comerciales.',
+    texto: 'Te enviamos un presupuesto claro con el material elegido (acero, piedra o combinación), plazo de entrega y condiciones.',
   },
   {
     numero: '03',
-    titulo: 'Fabricación',
-    texto: 'Grabamos y mecanizamos en nuestro taller de Pilar. Si el proyecto incluye corte, plegado, torneado o pintura, lo resolvemos dentro del mismo pedido.',
+    titulo: 'Fabricación en taller',
+    texto: 'Grabamos con láser MOPA o mecanizamos en CNC en Pilar. Si incluye corte, plegado o pintura, lo resolvemos en el mismo pedido.',
   },
   {
     numero: '04',
     titulo: 'Entrega',
-    texto: 'Retirás en el taller o coordinamos el envío. Recibís la pieza terminada de un solo proveedor.',
+    texto: 'Retirás en el taller o coordinamos el envío. Recibís la pieza terminada lista para instalar o montar.',
   },
 ];
 
 const MARQUESINA = [
-  'Acero inoxidable',
-  'Aluminio anodizado',
-  'Chapa pintada',
-  'Policarbonato',
-  'Acrílico',
-  'POM y PEAD',
-  'Granito',
-  'Mármol',
-  'Números de serie',
-  'Códigos QR',
-  'DataMatrix',
+  'Acero inoxidable AISI 304',
+  'Granito Negro Brasil',
+  'Láser fibra MOPA',
+  'Mármol Carrara',
+  'Grabado en color',
+  'Granito Gris Mara',
   'Frentes de tablero',
+  'Bajo relieve CNC',
+  'Códigos QR y DataMatrix',
+  'Placas conmemorativas',
+  'Aluminio anodizado',
+  'Señalética exterior',
 ];
 
 const ORIFICIOS = ['MARCHA', 'PARADA', 'RESET', 'AUTO', 'MANUAL', 'ALARMA'] as const;
@@ -283,9 +333,9 @@ export default function Home() {
         <Hero />
         <Marquesina />
         <SeccionServicios />
+        <SeccionAceros />
+        <SeccionPiedra />
         <SeccionMateriales />
-        <SeccionFrentes />
-        <SeccionFuneraria />
         <SeccionIndustrias />
         <SeccionProceso />
         <SeccionCotizacion />
@@ -372,7 +422,7 @@ function Encabezado() {
             );
           })}
           <a href="#cotizar" className="np-btn rounded-lg px-5 py-2.5 font-semibold text-white">
-            Cotizar plano
+            Cotizar trabajo
           </a>
         </nav>
 
@@ -413,7 +463,7 @@ function Encabezado() {
             onClick={() => setMenuOpen(false)}
             className="np-btn mt-4 block rounded-lg px-4 py-3 text-center font-semibold text-white"
           >
-            Cotizar plano
+            Cotizar trabajo
           </a>
         </div>
       )}
@@ -453,34 +503,35 @@ function Hero() {
               <span className="np-latido absolute inline-flex h-full w-full rounded-full bg-cyan-400" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-400" />
             </span>
-            Taller industrial · Pilar, Buenos Aires
+            Taller de grabado e ingeniería · Pilar, Buenos Aires
           </p>
           <h1
             className="np-entrada mt-5 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
             style={{ animationDelay: '100ms' }}
           >
-            Grabado láser y mecanizado CNC <span className="np-texto-grad">para la industria</span>
+            Grabado en <span className="np-texto-grad">acero y piedra</span> con precisión industrial
           </h1>
           <p
             className="np-entrada mt-6 max-w-xl text-lg leading-relaxed text-slate-300"
             style={{ animationDelay: '200ms' }}
           >
-            Marcado permanente, frentes de tablero, piezas mecanizadas y trabajos en piedra. Y cuando el proyecto lo
-            requiere, también corte, plegado, torneado y pintura: recibís la pieza terminada de un solo proveedor.
+            Dos divisiones especializadas en el mismo taller: láser fibra MOPA sobre acero inoxidable, aluminio y chapa,
+            y mecanizado CNC en bajo relieve sobre granito y mármol para señalética, placas y proyectos llave en mano.
           </p>
           <div className="np-entrada mt-10 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: '300ms' }}>
             <a
-              href="#cotizar"
-              className="np-btn group inline-flex items-center justify-center gap-2 rounded-lg px-7 py-4 text-sm font-semibold text-white"
+              href="#aceros"
+              className="np-btn group inline-flex items-center justify-center gap-2 rounded-lg px-6 py-4 text-sm font-semibold text-white"
             >
-              Enviar plano para cotizar
+              Ver división Acero
               <Flecha />
             </a>
             <a
-              href="#materiales"
-              className="inline-flex items-center justify-center rounded-lg border border-white/20 px-7 py-4 text-sm font-semibold text-white transition-colors hover:border-white/50 hover:bg-white/5"
+              href="#piedra"
+              className="group inline-flex items-center justify-center gap-2 rounded-lg border border-stone-300/40 bg-stone-100/10 px-6 py-4 text-sm font-semibold text-stone-100 transition-colors hover:border-stone-200 hover:bg-stone-100/20"
             >
-              Ver materiales
+              Ver división Piedra
+              <Flecha />
             </a>
           </div>
         </div>
@@ -490,10 +541,10 @@ function Hero() {
             <VideoFondo src={VIDEOS.hero} className="h-full w-full object-cover" respaldo={<LaserDemo />} />
           </div>
           <span className="np-flotar absolute -left-4 top-14 hidden rounded-lg border border-white/10 bg-slate-900/85 px-3 py-2 font-mono text-xs text-cyan-200 shadow-xl backdrop-blur sm:block">
-            QR · DataMatrix
+            MOPA · Acero Inox
           </span>
-          <span className="np-flotar np-flotar-2 absolute -right-3 bottom-20 hidden rounded-lg border border-white/10 bg-slate-900/85 px-3 py-2 font-mono text-xs text-cyan-200 shadow-xl backdrop-blur sm:block">
-            Tolerancia ±0,1 mm
+          <span className="np-flotar np-flotar-2 absolute -right-3 bottom-20 hidden rounded-lg border border-stone-300/20 bg-stone-900/90 px-3 py-2 font-mono text-xs text-amber-200 shadow-xl backdrop-blur sm:block">
+            CNC · Granito y Mármol
           </span>
         </div>
       </div>
@@ -544,7 +595,7 @@ function Marquesina() {
   );
 }
 
-/* ───────────────────────── 3. SERVICIOS ───────────────────────── */
+/* ───────────────────────── 3. SERVICIOS (50/50) ───────────────────────── */
 
 function SeccionServicios() {
   return (
@@ -552,14 +603,24 @@ function SeccionServicios() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Revelar>
           <EncabezadoSeccion
-            antetitulo="Qué hacemos"
-            titulo="Del plano a la pieza terminada"
-            texto="Grabado, mecanizado y fabricación de piezas y conjuntos para la industria. Un solo interlocutor y una sola cotización, desde el primer plano hasta la entrega."
+            antetitulo="Nuestras dos especialidades"
+            titulo="Metal y piedra, resueltos con precisión"
+            texto="Abordamos cada material con la tecnología correcta: láser fibra MOPA para acero y metales técnicos, y mecanizado CNC con relleno epoxi liso para granito y mármol."
           />
         </Revelar>
         <div className="mt-14 grid gap-12 lg:grid-cols-2">
-          <GrupoServicios titulo="Grabado y mecanizado" nota="Nuestra especialidad" items={SERVICIOS_ESPECIALIDAD} />
-          <GrupoServicios titulo="Fabricación integral" nota="Proyecto completo" items={SERVICIOS_INTEGRALES} />
+          <GrupoServicios
+            titulo="Acero y metales"
+            nota="Láser MOPA · CNC"
+            tono="azul"
+            items={SERVICIOS_ACERO}
+          />
+          <GrupoServicios
+            titulo="Granito y mármol"
+            nota="Mecanizado CNC · Exterior"
+            tono="piedra"
+            items={SERVICIOS_PIEDRA}
+          />
         </div>
       </div>
     </section>
@@ -569,20 +630,33 @@ function SeccionServicios() {
 function GrupoServicios({
   titulo,
   nota,
+  tono,
   items,
 }: {
   titulo: string;
   nota: string;
+  tono: 'azul' | 'piedra';
   items: Array<{ titulo: string; texto: string }>;
 }) {
+  const esPiedra = tono === 'piedra';
   return (
     <div>
       <Revelar>
         <div className="flex items-center justify-between gap-4 pb-3">
           <h3 className="text-lg font-semibold text-slate-900">{titulo}</h3>
-          <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">{nota}</span>
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-medium ${
+              esPiedra ? 'bg-stone-200/80 text-stone-800' : 'bg-blue-50 text-blue-700'
+            }`}
+          >
+            {nota}
+          </span>
         </div>
-        <div className="np-grad h-0.5 rounded-full" />
+        <div
+          className={`h-0.5 rounded-full ${
+            esPiedra ? 'bg-gradient-to-r from-stone-800 via-amber-700 to-stone-400' : 'np-grad'
+          }`}
+        />
       </Revelar>
       <ul className="divide-y divide-slate-200">
         {items.map((s, i) => (
@@ -590,8 +664,16 @@ function GrupoServicios({
             <Revelar retraso={120 + i * 90}>
               <div className="group relative py-5 pl-6">
                 <span className="absolute bottom-5 left-0 top-5 w-0.5 rounded-full bg-slate-200" />
-                <span className="np-grad absolute bottom-5 left-0 top-5 w-0.5 origin-top scale-y-0 rounded-full transition-transform duration-300 group-hover:scale-y-100" />
-                <h4 className="font-semibold text-slate-900 transition-colors duration-300 group-hover:text-blue-700">
+                <span
+                  className={`absolute bottom-5 left-0 top-5 w-0.5 origin-top scale-y-0 rounded-full transition-transform duration-300 group-hover:scale-y-100 ${
+                    esPiedra ? 'bg-gradient-to-b from-stone-800 to-amber-700' : 'np-grad'
+                  }`}
+                />
+                <h4
+                  className={`font-semibold text-slate-900 transition-colors duration-300 ${
+                    esPiedra ? 'group-hover:text-amber-800' : 'group-hover:text-blue-700'
+                  }`}
+                >
                   {s.titulo}
                 </h4>
                 <p className="mt-1 text-sm leading-relaxed text-slate-600">{s.texto}</p>
@@ -604,17 +686,152 @@ function GrupoServicios({
   );
 }
 
-/* ───────────────────────── 4. MATERIALES ───────────────────────── */
+/* ───────────────────────── 4. DIVISIÓN ACEROS Y METALES ───────────────────────── */
+
+function SeccionAceros() {
+  return (
+    <section id="aceros" className="border-t border-slate-200 bg-slate-50 py-24">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <Revelar className="lg:col-span-7">
+          <EncabezadoSeccion
+            antetitulo="División acero y metales"
+            titulo="Grabado láser MOPA y frentes de tablero"
+            texto="Marcamos acero inoxidable AISI 304 y 316L mediante recocido en frío (negro profundo, sin bajo relieve), color por oxidación controlada o grabado profundo. Además, mecanizamos y rotulamos frentes de tablero en aluminio anodizado y chapa pintada en la misma pieza."
+          />
+          <dl className="mt-8 divide-y divide-slate-200 border-y border-slate-200 text-sm">
+            {FICHA_ACEROS.map(([dato, valor]) => (
+              <div key={dato} className="grid grid-cols-3 gap-4 py-3 transition-colors hover:bg-white">
+                <dt className="font-medium text-slate-900">{dato}</dt>
+                <dd className="col-span-2 text-slate-600">{valor}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-6 border-l-2 border-blue-600 pl-4 text-sm leading-relaxed text-slate-600">
+            Ideal para placas de identificación, trazabilidad industrial, señalética inoxidable y tableristas que buscan
+            entregar el frente listo para montar.
+          </p>
+          <a
+            href="#cotizar"
+            className="np-btn group mt-8 inline-flex items-center gap-2 rounded-lg px-7 py-4 text-sm font-semibold text-white"
+          >
+            Cotizar trabajo en acero
+            <Flecha />
+          </a>
+        </Revelar>
+
+        <Revelar retraso={150} className="lg:col-span-5">
+          <div className="aspect-square min-h-[22rem] overflow-hidden rounded-2xl border border-slate-200 shadow-[0_30px_60px_-30px_rgba(2,6,23,0.6)] sm:aspect-[4/3]">
+            <PanelFrente />
+          </div>
+          <p className="mt-3 flex items-center gap-2 text-xs text-slate-500">
+            <span className="np-parpadeo h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-500" />
+            Probá los pulsadores: así queda cada rótulo alineado con su orificio.
+          </p>
+          {FOTOS.frentes && (
+            <div className="mt-4 aspect-[16/9] overflow-hidden rounded-xl border border-slate-200">
+              <Foto
+                src={FOTOS.frentes}
+                alt="Frente de tablero mecanizado y rotulado"
+                className="h-full w-full object-cover"
+                respaldo={null}
+              />
+            </div>
+          )}
+        </Revelar>
+      </div>
+    </section>
+  );
+}
+
+/* ───────────────────────── 5. DIVISIÓN PIEDRA (CNC) ───────────────────────── */
+
+function SeccionPiedra() {
+  const [variedad, setVariedad] = useState<VariedadPiedra>('negroBrasil');
+  const actual = VARIEDADES_PIEDRA[variedad];
+  const fotoVariedad =
+    variedad === 'carrara'
+      ? FOTOS.carrara
+      : variedad === 'grisMara'
+        ? FOTOS.grisMara
+        : FOTOS.funeraria || FOTOS.piedra;
+
+  return (
+    <section id="piedra" className="border-y border-stone-200 bg-stone-50 py-24">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <Revelar className="lg:col-span-5">
+          <div className="group aspect-square min-h-[22rem] overflow-hidden rounded-2xl border border-stone-300 bg-stone-200 shadow-[0_30px_60px_-30px_rgba(28,25,23,0.5)] sm:aspect-[4/3]">
+            <Foto
+              src={fotoVariedad}
+              alt={`Placa en ${actual.etiqueta}`}
+              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              respaldo={<Muestra tipo={actual.muestra} />}
+            />
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Variedades de piedra">
+            {(Object.keys(VARIEDADES_PIEDRA) as VariedadPiedra[]).map((k) => {
+              const activo = k === variedad;
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  aria-selected={activo}
+                  onClick={() => setVariedad(k)}
+                  className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    activo
+                      ? 'border-stone-800 bg-stone-900 text-stone-50'
+                      : 'border-stone-300 bg-white text-stone-700 hover:border-stone-500'
+                  }`}
+                >
+                  {VARIEDADES_PIEDRA[k].etiqueta}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-2.5 text-xs text-stone-600">{actual.nota}</p>
+        </Revelar>
+
+        <Revelar retraso={120} className="lg:col-span-7">
+          <EncabezadoSeccion
+            antetitulo="División piedra y CNC"
+            titulo="Granito y mármol mecanizados para exterior"
+            texto="Grabamos y mecanizamos en bajo relieve con relleno epoxi liso para lograr durabilidad real a la intemperie. Trabajamos tanto para cementerios parque, casas velatorias y marmolerías como para señalética arquitectónica y placas institucionales."
+          />
+          <dl className="mt-8 divide-y divide-stone-200 border-y border-stone-200 text-sm">
+            {FICHA_PIEDRA.map(([dato, valor]) => (
+              <div key={dato} className="grid grid-cols-3 gap-4 py-3 transition-colors hover:bg-stone-100/70">
+                <dt className="font-medium text-stone-900">{dato}</dt>
+                <dd className="col-span-2 text-stone-600">{valor}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-6 border-l-2 border-amber-700 pl-4 text-sm leading-relaxed text-stone-600">
+            Hacemos piezas unitarias y series, con terminación prolija, trato cuidadoso y plazos claros.
+          </p>
+          <a
+            href="#cotizar"
+            className="group mt-8 inline-flex items-center gap-2 rounded-lg bg-stone-900 px-7 py-4 text-sm font-semibold text-white transition-colors hover:bg-stone-700"
+          >
+            Cotizar trabajo en piedra
+            <Flecha />
+          </a>
+        </Revelar>
+      </div>
+    </section>
+  );
+}
+
+/* ───────────────────────── 6. MATERIALES ───────────────────────── */
 
 function SeccionMateriales() {
   return (
-    <section id="materiales" className="border-y border-slate-200 bg-slate-50 py-24">
+    <section id="materiales" className="bg-white py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Revelar>
           <EncabezadoSeccion
             antetitulo="Materiales y acabados"
             titulo="Qué podemos grabar y mecanizar"
-            texto="Ajustamos el proceso a cada material para lograr el mejor resultado: marcado oscuro en inoxidable, colores, alto contraste en aluminio y grabado en piedra."
+            texto="El mismo nivel de terminación en las dos líneas principales: aceros y metales técnicos por un lado, granitos y mármol natural por el otro."
           />
         </Revelar>
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -631,6 +848,7 @@ function SeccionMateriales() {
 
 function TarjetaMaterial({ material: m }: { material: Material }) {
   const ref = useRef<HTMLElement>(null);
+  const esPiedra = m.categoria === 'Piedra';
 
   function alMover(e: ReactPointerEvent<HTMLElement>) {
     const el = ref.current;
@@ -663,10 +881,17 @@ function TarjetaMaterial({ material: m }: { material: Material }) {
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
           respaldo={<Muestra tipo={m.muestra} />}
         />
+        <span
+          className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider backdrop-blur-sm ${
+            esPiedra ? 'bg-stone-900/80 text-amber-200' : 'bg-slate-900/80 text-cyan-200'
+          }`}
+        >
+          {m.categoria}
+        </span>
       </div>
       <div className="flex flex-1 flex-col p-6">
         <h3 className="text-lg font-semibold text-slate-900">{m.nombre}</h3>
-        <p className="mt-1 text-sm font-medium text-blue-700">{m.resultado}</p>
+        <p className={`mt-1 text-sm font-medium ${esPiedra ? 'text-amber-800' : 'text-blue-700'}`}>{m.resultado}</p>
         <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">{m.descripcion}</p>
         <p className="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-500">{m.usos}</p>
       </div>
@@ -674,114 +899,11 @@ function TarjetaMaterial({ material: m }: { material: Material }) {
   );
 }
 
-/* ───────────────────────── 5. FRENTES DE TABLERO ───────────────────────── */
-
-function SeccionFrentes() {
-  return (
-    <section id="frentes" className="bg-white py-24">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <Revelar className="lg:col-span-7">
-          <EncabezadoSeccion
-            antetitulo="Producto llave en mano"
-            titulo="Frentes de tablero mecanizados y rotulados"
-            texto="Mecanizamos con CNC los orificios para pulsadores, selectoras, displays y luces piloto, y grabamos la rotulación con láser en la misma pieza. Al hacer los dos procesos en el mismo taller, cada texto queda alineado con su orificio."
-          />
-          <dl className="mt-8 divide-y divide-slate-200 border-y border-slate-200 text-sm">
-            {FICHA_FRENTES.map(([dato, valor]) => (
-              <div key={dato} className="grid grid-cols-3 gap-4 py-3 transition-colors hover:bg-slate-50">
-                <dt className="font-medium text-slate-900">{dato}</dt>
-                <dd className="col-span-2 text-slate-600">{valor}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-6 border-l-2 border-blue-600 pl-4 text-sm leading-relaxed text-slate-600">
-            Entregamos el frente listo para montar. El armado eléctrico y el cableado quedan a cargo del tablerista.
-          </p>
-          <a
-            href="#cotizar"
-            className="np-btn group mt-8 inline-flex items-center gap-2 rounded-lg px-7 py-4 text-sm font-semibold text-white"
-          >
-            Cotizar frentes de tablero
-            <Flecha />
-          </a>
-        </Revelar>
-
-        <Revelar retraso={150} className="lg:col-span-5">
-          <div className="aspect-square min-h-[22rem] overflow-hidden rounded-2xl border border-slate-200 shadow-[0_30px_60px_-30px_rgba(2,6,23,0.6)] sm:aspect-[4/3]">
-            <PanelFrente />
-          </div>
-          <p className="mt-3 flex items-center gap-2 text-xs text-slate-500">
-            <span className="np-parpadeo h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-500" />
-            Probá los pulsadores: así queda cada rótulo alineado con su orificio.
-          </p>
-          {FOTOS.frentes && (
-            <div className="mt-4 aspect-[16/9] overflow-hidden rounded-xl border border-slate-200">
-              <Foto
-                src={FOTOS.frentes}
-                alt="Frente de tablero mecanizado y rotulado"
-                className="h-full w-full object-cover"
-                respaldo={null}
-              />
-            </div>
-          )}
-        </Revelar>
-      </div>
-    </section>
-  );
-}
-
-/* ───────────────────────── 6. INDUSTRIA FUNERARIA ───────────────────────── */
-
-function SeccionFuneraria() {
-  return (
-    <section id="funeraria" className="border-y border-stone-200 bg-stone-50 py-24">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <Revelar className="lg:col-span-5">
-          <div className="group aspect-[4/3] overflow-hidden rounded-2xl bg-stone-200 shadow-[0_30px_60px_-30px_rgba(28,25,23,0.5)]">
-            <Foto
-              src={FOTOS.funeraria}
-              alt="Placa de granito grabada"
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-              respaldo={<Muestra tipo="piedra" />}
-            />
-          </div>
-        </Revelar>
-
-        <Revelar retraso={120} className="lg:col-span-7">
-          <EncabezadoSeccion
-            antetitulo="Industria funeraria"
-            titulo="Lápidas, placas y señalética en piedra y metal"
-            texto="Trabajamos para cementerios parque, casas velatorias y marmolerías. Grabamos y mecanizamos letras, fechas y símbolos en granito, mármol, acero inoxidable y aluminio, con terminación en pintura de alta calidad apta para exterior."
-          />
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-            {TRABAJOS_FUNERARIOS.map((t) => (
-              <li key={t} className="flex items-start gap-3 text-sm text-slate-700">
-                <span className="np-grad mt-1.5 h-1.5 w-1.5 shrink-0 rotate-45" />
-                {t}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-8 text-sm leading-relaxed text-slate-600">
-            Hacemos piezas unitarias y series, con trato cuidadoso y plazos claros.
-          </p>
-          <a
-            href="#cotizar"
-            className="group mt-8 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-7 py-4 text-sm font-semibold text-white transition-colors hover:bg-slate-700"
-          >
-            Consultar por trabajos funerarios
-            <Flecha />
-          </a>
-        </Revelar>
-      </div>
-    </section>
-  );
-}
-
 /* ───────────────────────── 7. INDUSTRIAS ───────────────────────── */
 
 function SeccionIndustrias() {
   return (
-    <section id="industrias" className="bg-white py-24">
+    <section id="industrias" className="border-t border-slate-200 bg-slate-50 py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Revelar>
           <EncabezadoSeccion antetitulo="Sectores" titulo="Industrias a las que proveemos" />
@@ -977,8 +1099,8 @@ function SeccionCotizacion() {
         <Revelar className="lg:col-span-4">
           <EncabezadoSeccion
             antetitulo="Presupuestos"
-            titulo="¿Tenés un plano? Te lo cotizamos."
-            texto="Adjuntá tu archivo en PDF, DXF, DWG o STEP. Si no tenés plano formal, mandanos una foto con las medidas generales de la pieza."
+            titulo="¿Tenés un proyecto en acero o piedra?"
+            texto="Adjuntá tu plano (PDF, DXF, DWG, STEP) o una foto/boceto con las medidas y el texto a grabar."
           />
           <div className="mt-8 space-y-2 border-t border-slate-200 pt-6 text-sm text-slate-600">
             <ContactoItem icono={<IconoWhatsApp className="h-5 w-5" />} titulo="WhatsApp">
@@ -1087,7 +1209,7 @@ function SeccionCotizacion() {
                       name="cargo"
                       maxLength={120}
                       autoComplete="organization-title"
-                      placeholder="Ej: Compras, Ingeniería, Mantenimiento"
+                      placeholder="Ej: Compras, Ingeniería, Marmolería"
                       className={CLASE_CAMPO}
                     />
                   </div>
@@ -1146,10 +1268,10 @@ function SeccionCotizacion() {
                       Servicio *
                     </label>
                     <select id="f-servicio" name="servicio" required className={CLASE_CAMPO}>
-                      <option value="Grabado y marcado láser">Grabado y marcado láser</option>
+                      <option value="Grabado láser en acero inoxidable">Grabado láser en acero inoxidable</option>
+                      <option value="Grabado y mecanizado CNC en piedra">Grabado y mecanizado CNC en piedra</option>
                       <option value="Frentes de tablero">Frentes de tablero</option>
-                      <option value="Mecanizado CNC">Mecanizado CNC</option>
-                      <option value="Industria funeraria (piedra y placas)">Industria funeraria</option>
+                      <option value="Industria funeraria (piedra y acero)">Industria funeraria (piedra y acero)</option>
                       <option value="Fabricación integral (corte, plegado, torneado, pintura)">
                         Fabricación integral
                       </option>
@@ -1166,7 +1288,7 @@ function SeccionCotizacion() {
                       id="f-material"
                       name="material"
                       maxLength={160}
-                      placeholder="Ej: Inoxidable, aluminio, granito"
+                      placeholder="Ej: AISI 304, Negro Brasil, Carrara"
                       className={CLASE_CAMPO}
                     />
                   </div>
@@ -1180,7 +1302,7 @@ function SeccionCotizacion() {
                       id="f-cantidad"
                       name="cantidad"
                       maxLength={160}
-                      placeholder="Ej: 1 prototipo / 500 piezas"
+                      placeholder="Ej: 1 placa / 500 piezas"
                       className={CLASE_CAMPO}
                     />
                   </div>
@@ -1299,7 +1421,7 @@ function SeccionCotizacion() {
                     name="mensaje"
                     rows={4}
                     maxLength={5000}
-                    placeholder="Detallá tolerancias, tipo de grabado, terminación o condiciones de uso..."
+                    placeholder="Detallá medidas, tipo de acero o piedra, terminación o condiciones de uso..."
                     className={CLASE_CAMPO}
                   />
                 </div>
@@ -1352,7 +1474,7 @@ function PiePagina() {
         <div>
           <Logo claro />
           <p className="mt-4 leading-relaxed">
-            Grabado láser, mecanizado CNC y fabricación integral para la industria.
+            Grabado láser en acero y mecanizado CNC en piedra natural.
           </p>
           <p className="mt-4">
             CUIT <span className="text-slate-200">30-71924978-3</span>
@@ -1428,7 +1550,7 @@ function Logo({ claro = false }: { claro?: boolean }) {
           <span className="font-bold">NP</span> Solutions
         </span>
         <span className={`block text-xs ${claro ? 'text-slate-400' : 'text-slate-500'}`}>
-          Grabado · Mecanizado · Fabricación
+          Acero · Piedra · Fabricación
         </span>
       </span>
     </a>
@@ -1606,6 +1728,10 @@ function Foto({
   const ref = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
+    setFallo(false);
+  }, [src]);
+
+  useEffect(() => {
     const img = ref.current;
     if (img && img.complete && img.naturalWidth === 0) setFallo(true);
   }, [src]);
@@ -1670,6 +1796,20 @@ const FONDO_GRANITO: CSSProperties = {
   backgroundPosition: '0 0, 4px 7px, 11px 3px, 0 0',
 };
 
+const FONDO_CARRARA: CSSProperties = {
+  backgroundColor: '#f5f5f4',
+  backgroundImage:
+    'linear-gradient(125deg, transparent 22%, rgba(120,113,108,0.18) 25%, transparent 28%), linear-gradient(142deg, transparent 54%, rgba(87,83,78,0.14) 57%, transparent 60%), linear-gradient(160deg, #fafaf9 0%, #e7e5e4 55%, #f5f5f4 100%)',
+};
+
+const FONDO_GRIS_MARA: CSSProperties = {
+  backgroundColor: '#57534e',
+  backgroundImage:
+    'radial-gradient(rgba(255,255,255,0.32) 0.9px, transparent 1.4px), radial-gradient(rgba(28,25,23,0.36) 1.1px, transparent 1.8px), radial-gradient(rgba(168,162,158,0.35) 1px, transparent 2px), linear-gradient(150deg, #78716c, #44403c)',
+  backgroundSize: '8px 8px, 14px 14px, 19px 19px, 100% 100%',
+  backgroundPosition: '0 0, 3px 5px, 9px 2px, 0 0',
+};
+
 const TEXTO_METAL: CSSProperties = {
   backgroundImage: 'linear-gradient(180deg, #fafafa, #a1a1aa)',
   WebkitBackgroundClip: 'text',
@@ -1685,6 +1825,7 @@ const TEXTO_COLOR: CSSProperties = {
 };
 
 const GRABADOS: Array<{
+  etiqueta: string;
   material: string;
   texto: string;
   detalle: string;
@@ -1694,22 +1835,25 @@ const GRABADOS: Array<{
   claseDetalle: string;
 }> = [
   {
+    etiqueta: 'LÁSER MOPA',
     material: 'ACERO INOXIDABLE',
-    texto: 'AISI 316L',
-    detalle: 'S/N 0417-26 · LOTE A12',
+    texto: 'AISI 304',
+    detalle: 'S/N 0417-26 · RECOCIDO NEGRO',
     fondo: FONDO_INOX,
-    claseTexto: 'text-slate-800',
+    claseTexto: 'text-slate-900',
     claseDetalle: 'text-slate-700',
   },
   {
-    material: 'ALUMINIO ANODIZADO',
-    texto: 'Q1 · ARRANQUE',
-    detalle: 'BOMBA CENTRÍFUGA 7,5 kW',
-    fondo: FONDO_ANODIZADO,
-    claseTexto: 'text-white',
-    claseDetalle: 'text-slate-300',
+    etiqueta: 'MECANIZADO CNC',
+    material: 'GRANITO NEGRO BRASIL',
+    texto: 'In memoriam',
+    detalle: '1948 — 2026 · BAJO RELIEVE',
+    fondo: FONDO_GRANITO,
+    claseTexto: 'font-serif italic text-stone-100',
+    claseDetalle: 'text-amber-300',
   },
   {
+    etiqueta: 'LÁSER MOPA',
     material: 'COLOR SOBRE INOX',
     texto: 'GRABADO COLOR',
     detalle: 'OXIDACIÓN CONTROLADA',
@@ -1718,12 +1862,31 @@ const GRABADOS: Array<{
     claseDetalle: 'text-slate-700',
   },
   {
-    material: 'CHAPA PINTADA',
-    texto: 'TABLERO TG-01',
-    detalle: 'GRABADO A METAL',
-    fondo: FONDO_PINTADA,
-    estiloTexto: TEXTO_METAL,
+    etiqueta: 'MECANIZADO CNC',
+    material: 'MÁRMOL CARRARA',
+    texto: 'NP SOLUTIONS',
+    detalle: 'PLACA INSTITUCIONAL · EXTERIOR',
+    fondo: FONDO_CARRARA,
+    claseTexto: 'font-serif tracking-[0.2em] text-stone-800',
+    claseDetalle: 'text-stone-600',
+  },
+  {
+    etiqueta: 'LÁSER + CNC',
+    material: 'ALUMINIO ANODIZADO',
+    texto: 'Q1 · ARRANQUE',
+    detalle: 'BOMBA CENTRÍFUGA 7,5 kW',
+    fondo: FONDO_ANODIZADO,
+    claseTexto: 'text-white',
     claseDetalle: 'text-slate-300',
+  },
+  {
+    etiqueta: 'MECANIZADO CNC',
+    material: 'GRANITO GRIS MARA',
+    texto: 'SECTOR NORTE',
+    detalle: 'SEÑALÉTICA EN BAJO RELIEVE',
+    fondo: FONDO_GRIS_MARA,
+    claseTexto: 'text-stone-50',
+    claseDetalle: 'text-stone-200',
   },
 ];
 
@@ -1735,7 +1898,7 @@ const CHISPAS: CSSProperties[] = [
   ['4px', '-22px', '180ms'],
 ].map(([cx, cy, retraso]) => ({ '--cx': cx, '--cy': cy, animationDelay: retraso }) as CSSProperties);
 
-// Animación de la portada: el láser graba distintos materiales en bucle.
+// Animación de la portada: alterna acero (láser MOPA) y piedra (CNC) en bucle.
 function LaserDemo() {
   const [paso, setPaso] = useState(0);
   const indice = paso % GRABADOS.length;
@@ -1759,7 +1922,7 @@ function LaserDemo() {
     <div className="relative h-full w-full select-none overflow-hidden">
       {GRABADOS.map((s, i) => (
         <div
-          key={s.texto}
+          key={`${s.material}-${s.texto}`}
           aria-hidden="true"
           className="absolute inset-0 transition-opacity duration-700"
           style={{ ...s.fondo, opacity: i === indice ? 1 : 0 }}
@@ -1770,7 +1933,7 @@ function LaserDemo() {
       <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between bg-slate-950/70 px-4 py-2.5 font-mono text-[10px] tracking-[0.2em] text-cyan-200 backdrop-blur-sm">
         <span className="flex items-center gap-2">
           <span className="np-parpadeo h-1.5 w-1.5 rounded-full bg-cyan-400" />
-          MARCADO LÁSER
+          {g.etiqueta}
         </span>
         <span className="text-slate-300">{g.material}</span>
       </div>
@@ -1801,13 +1964,13 @@ function LaserDemo() {
       <div className="absolute inset-x-0 bottom-0 z-10 bg-slate-950/70 px-4 pb-3 pt-2.5 backdrop-blur-sm">
         <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.2em]">
           <span key={`e${paso}`} className="relative text-cyan-200">
-            <span className="np-estado-a">GRABANDO…</span>
+            <span className="np-estado-a">TRABAJANDO…</span>
             <span className="np-estado-b absolute left-0 top-0 whitespace-nowrap text-emerald-300">✓ LISTO</span>
           </span>
           <div className="flex items-center">
             {GRABADOS.map((s, i) => (
               <button
-                key={s.texto}
+                key={`${s.material}-${i}`}
                 type="button"
                 onClick={() => elegir(i)}
                 aria-label={`Ver grabado en ${s.material.toLowerCase()}`}
@@ -1839,7 +2002,7 @@ function Muestra({ tipo }: { tipo: TipoMuestra }) {
     return (
       <div className={base} style={FONDO_INOX}>
         {reflejo}
-        <span className="font-mono text-xl font-bold tracking-[0.2em] text-zinc-800 sm:text-2xl">AISI 316L</span>
+        <span className="font-mono text-xl font-bold tracking-[0.2em] text-zinc-900 sm:text-2xl">AISI 304</span>
         <span className="font-mono text-xs tracking-[0.3em] text-zinc-700">S/N 0417-26 · LOTE A12</span>
       </div>
     );
@@ -1890,6 +2053,28 @@ function Muestra({ tipo }: { tipo: TipoMuestra }) {
       <div className={base} style={{ backgroundImage: 'linear-gradient(150deg, #fafaf9, #e7e5e4)' }}>
         <span className="font-mono text-xl font-bold tracking-[0.2em] text-zinc-700 sm:text-2xl">REF 2210-B</span>
         <span className="font-mono text-xs tracking-[0.3em] text-zinc-500">POM · PEAD · ABS</span>
+      </div>
+    );
+  }
+
+  if (tipo === 'carrara') {
+    return (
+      <div className={base} style={FONDO_CARRARA}>
+        <span className="font-serif text-2xl font-semibold tracking-[0.18em] text-stone-800 sm:text-3xl">
+          NP SOLUTIONS
+        </span>
+        <span className="font-serif text-xs tracking-[0.35em] text-stone-600">MÁRMOL CARRARA</span>
+      </div>
+    );
+  }
+
+  if (tipo === 'grisMara') {
+    return (
+      <div className={base} style={FONDO_GRIS_MARA}>
+        <span className="font-mono text-xl font-bold tracking-[0.2em] text-stone-50 sm:text-2xl">
+          SECTOR NORTE
+        </span>
+        <span className="font-mono text-xs tracking-[0.3em] text-stone-200">GRANITO GRIS MARA</span>
       </div>
     );
   }
@@ -2032,7 +2217,7 @@ function WhatsAppWidget() {
 
           <div className="space-y-3 p-4">
             <div className="np-entrada rounded-2xl rounded-tl-sm bg-slate-100 p-3 text-sm leading-relaxed text-slate-700">
-              Hola, ¿en qué te podemos ayudar? Contanos qué pieza o trabajo necesitás y te respondemos por WhatsApp.
+              Hola, ¿en qué te podemos ayudar? Contanos qué trabajo en acero o piedra necesitás y te respondemos por WhatsApp.
             </div>
 
             <label htmlFor="mensaje-whatsapp" className="sr-only">
