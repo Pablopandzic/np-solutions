@@ -6,7 +6,6 @@ import {
   useState,
   type CSSProperties,
   type DragEvent as ReactDragEvent,
-  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
 
@@ -17,35 +16,12 @@ const LIMITE_MB = 4;
 const LIMITE_BYTES = LIMITE_MB * 1024 * 1024;
 const EXTENSIONES = ['.pdf', '.dxf', '.dwg', '.step', '.stp', '.png', '.jpg', '.jpeg'];
 
-/*
-- LOGO
-- Exportá solo el símbolo "NP" (sin el texto de abajo) en PNG con fondo transparente
-- y guardalo como public/logo-np.png. Mientras no exista, se muestra un "NP" con los colores del logo.
- */
 const LOGO = '/logo-np.png';
+const VIDEOS = { hero: '' };
 
 /*
-- VIDEO DE PORTADA
-- Si grabás un clip propio (10 a 20 s, MP4, 720p, sin audio, menos de 5 MB),
-- subilo a public/videos/ y escribí la ruta acá. Ejemplo: hero: '/videos/taller.mp4'
-- Si queda vacío (''), se muestra la simulación (husillo CNC en piedra / láser celeste en acero).
- */
-const VIDEOS = {
-  hero: '',
-};
-
-/*
-- FOTOS
-- Guardá las fotos que creamos en public/fotos/ y escribí acá la ruta exacta.
-- Ejemplo:
--   negroBrasil: '/fotos/negro-brasil.jpg',
--   carrara: '/fotos/carrara.jpg',
--   grisMara: '/fotos/gris-mara.jpg',
--   inox: '/fotos/inox.jpg',
--   color: '/fotos/color.jpg',
--   anodizado: '/fotos/anodizado.jpg',
--   frentes: '/fotos/frentes.jpg',
-- Si un campo queda vacío (''), se muestra la muestra gráfica realista del material.
+- Las 6 fotos nuevas de tu carpeta de Drive "NP Solutions - Fotos Web"
+- Descargalas y copialas dentro de public/fotos/ con estos mismos nombres.
  */
 const FOTOS = {
   negroBrasil: '/fotos/negro-brasil.jpg',
@@ -64,12 +40,12 @@ type VariedadPiedra = 'negroBrasil' | 'carrara' | 'grisMara';
 type MedidaPiedra = '20x30' | '30x40' | '40x60' | 'custom';
 
 const ENLACES: Array<{ href: string; texto: string; soloMovil?: boolean }> = [
-  { href: '#piedra', texto: 'Mármoles y granitos' },
-  { href: '#materiales', texto: 'Materiales' },
-  { href: '#metales', texto: 'Acero y metales' },
-  { href: '#servicios', texto: 'Servicios' },
-  { href: '#industrias', texto: 'Industrias' },
-  { href: '#proceso', texto: 'Cómo trabajamos', soloMovil: true },
+  { href: '#piedra', texto: 'Piedra' },
+  { href: '#materiales', texto: 'Catálogo' },
+  { href: '#metales', texto: 'Acero' },
+  { href: '#servicios', texto: 'Capacidades' },
+  { href: '#industrias', texto: 'Sectores' },
+  { href: '#proceso', texto: 'Proceso', soloMovil: true },
 ];
 
 const SECCIONES_OBSERVADAS = ['inicio', ...ENLACES.map((e) => e.href.slice(1)), 'cotizar'];
@@ -83,10 +59,10 @@ const DATOS_CLAVE: Array<{
   prefijo?: string;
   sufijo?: string;
 }> = [
-  { valor: 'Piedra y Acero', texto: 'Marmolería CNC y grabado láser MOPA en taller propio' },
-  { prefijo: '±', numero: 0.1, desde: 2, decimales: 1, sufijo: ' mm', texto: 'Precisión en mecanizado de piedra y metal' },
-  { valor: 'Apto exterior', texto: 'Bajo relieve con relleno epoxi liso y recocido inoxidable' },
-  { valor: 'Pilar, Bs. As.', texto: 'Producción unitaria y en serie con envíos al país' },
+  { valor: 'Piedra & Acero', texto: 'Dos divisiones técnicas bajo el mismo techo' },
+  { prefijo: '±', numero: 0.1, desde: 2, decimales: 1, sufijo: ' mm', texto: 'Tolerancia en mecanizado CNC' },
+  { valor: 'Exterior', texto: 'Bajo relieve epoxi liso y recocido inoxidable' },
+  { valor: 'Pilar, AR', texto: 'Taller propio con envíos a todo el país' },
 ];
 
 const VARIEDADES_PIEDRA: Record<
@@ -94,22 +70,22 @@ const VARIEDADES_PIEDRA: Record<
   { etiqueta: string; muestra: TipoMuestra; nota: string; espesor: string }
 > = {
   negroBrasil: {
-    etiqueta: 'Granito Negro Brasil',
+    etiqueta: 'Negro Brasil',
     muestra: 'negroBrasil',
     espesor: '2 cm',
-    nota: 'Contraste máximo con relleno dorado, blanco o plateado. Alta durabilidad a la intemperie.',
+    nota: 'Granito oscuro de grano fino y pulido espejo. Máximo contraste con relleno dorado, blanco o plateado.',
   },
   carrara: {
     etiqueta: 'Mármol Carrara',
     muestra: 'carrara',
     espesor: '2 cm',
-    nota: 'Estética clásica con vetas naturales y bajo relieve oscuro liso con relleno epoxi.',
+    nota: 'Elegancia atemporal con vetas naturales grises y bajo relieve oscuro liso con relleno epoxi.',
   },
   grisMara: {
-    etiqueta: 'Granito Gris Mara',
+    etiqueta: 'Gris Mara',
     muestra: 'grisMara',
     espesor: '2 cm',
-    nota: 'Granito nacional parejo y muy resistente, ideal para placas en serie y señalética.',
+    nota: 'Granito nacional uniforme de alta resistencia, elegido para placas en serie y señalética exterior.',
   },
 };
 
@@ -119,42 +95,42 @@ const MEDIDAS_PIEDRA: Record<
 > = {
   '20x30': {
     etiqueta: '20 × 30 cm',
-    subtitulo: 'Estándar compacta',
+    subtitulo: 'Compacta',
     uso: 'Nichos, columbarios y placas recordatorias',
-    proporcion: 'aspect-[3/2]',
+    proporcion: 'aspect-[4/3]',
   },
   '30x40': {
     etiqueta: '30 × 40 cm',
-    subtitulo: 'Estándar mediana',
+    subtitulo: 'Mediana',
     uso: 'Lápidas, homenajes y placas institucionales',
     proporcion: 'aspect-[4/3]',
   },
   '40x60': {
     etiqueta: '40 × 60 cm',
-    subtitulo: 'Estándar grande',
-    uso: 'Señalética arquitectónica, frentes y cartelería',
-    proporcion: 'aspect-[3/2]',
+    subtitulo: 'Grande',
+    uso: 'Señalética arquitectónica y cartelería exterior',
+    proporcion: 'aspect-[4/3]',
   },
   custom: {
     etiqueta: 'A medida',
-    subtitulo: 'Según tu plano',
+    subtitulo: 'Según plano',
     uso: 'Proyectos especiales y series para marmolerías',
     proporcion: 'aspect-[4/3]',
   },
 };
 
 const FICHA_PIEDRA: Array<[string, string]> = [
-  ['Piedras', 'Granito Negro Brasil, Mármol Carrara y Granito Gris Mara'],
-  ['Grabado', 'Mecanizado CNC en bajo relieve con fresa de punta diamantada'],
-  ['Terminación', 'Relleno epoxi liso con pintura apta para sol, lluvia y exterior'],
-  ['Aplicaciones', 'Lápidas, nichos, placas conmemorativas, cartelería y tercerización'],
+  ['Materiales', 'Granito Negro Brasil, Mármol Carrara y Granito Gris Mara'],
+  ['Proceso', 'Mecanizado CNC en bajo relieve con fresa de punta diamantada'],
+  ['Terminación', 'Relleno epoxi liso apto para sol, lluvia y exterior'],
+  ['Aplicaciones', 'Lápidas, nichos, placas institucionales y tercerización'],
 ];
 
 const FICHA_ACEROS: Array<[string, string]> = [
-  ['Materiales', 'Acero inoxidable AISI 304 / 316L, aluminio anodizado y chapa pintada'],
-  ['Técnica', 'Láser fibra MOPA (recocido negro en frío, color y grabado profundo) + CNC'],
+  ['Materiales', 'Acero inoxidable AISI 304 / 316L, aluminio anodizado y chapa'],
+  ['Proceso', 'Láser fibra MOPA (recocido negro en frío, color y surco) + CNC'],
   ['Tolerancia', '±0,1 mm en perforado y alineación de frentes de tablero'],
-  ['Complementos', 'Corte láser de chapa, plegado, torneado y pintura industrial'],
+  ['Integración', 'Corte láser de chapa, plegado, torneado y pintura industrial'],
 ];
 
 const SERVICIOS_PIEDRA = [
@@ -164,7 +140,7 @@ const SERVICIOS_PIEDRA = [
   },
   {
     titulo: 'Relleno epoxi liso de exterior',
-    texto: 'Base lisa y relleno de alta adherencia en negro, dorado, blanco o plateado, pensado para resistir años a la intemperie.',
+    texto: 'Base lisa y relleno de alta adherencia en negro, dorado, blanco o plateado, preparado para resistir años a la intemperie.',
   },
   {
     titulo: 'Placas funerarias y conmemorativas',
@@ -207,28 +183,28 @@ const MATERIALES_PIEDRA: Array<{
     muestra: 'negroBrasil',
     foto: FOTOS.negroBrasil,
     nombre: 'Granito Negro Brasil',
-    resultado: 'Máximo contraste en bajo relieve',
+    resultado: 'Bajo relieve de alto contraste',
     descripcion:
-      'Piedra oscura de grano fino y pulido espejo que resalta tipografías y símbolos mecanizados con relleno dorado, blanco o plateado.',
-    usos: 'Lápidas, placas conmemorativas, cartelería exterior',
+      'Piedra oscura de grano fino y pulido espejo que realza tipografías y símbolos mecanizados con relleno dorado, blanco o plateado.',
+    usos: 'Lápidas · Placas conmemorativas · Exterior',
   },
   {
     muestra: 'carrara',
     foto: FOTOS.carrara,
     nombre: 'Mármol Carrara',
-    resultado: 'Bajo relieve clásico y elegante',
+    resultado: 'Terminación clásica y sobria',
     descripcion:
-      'Mecanizado CNC de trazo limpio con relleno epoxi liso oscuro, conservando la elegancia de las vetas naturales.',
-    usos: 'Placas institucionales, nichos, placas recordatorias',
+      'Mecanizado CNC de trazo limpio con relleno epoxi liso oscuro, conservando la naturalidad de sus vetas grises.',
+    usos: 'Placas institucionales · Nichos · Arquitectura',
   },
   {
     muestra: 'grisMara',
     foto: FOTOS.grisMara,
     nombre: 'Granito Gris Mara',
-    resultado: 'Resistencia y uniformidad en serie',
+    resultado: 'Resistencia uniforme en serie',
     descripcion:
-      'Granito gris de excelente comportamiento a la intemperie, muy elegido para cementerios parque y señalética en cantidad.',
-    usos: 'Cementerios, señalética urbana, placas estándar',
+      'Granito gris de excelente comportamiento a la intemperie, elegido para cementerios parque y señalética en volumen.',
+    usos: 'Cementerios · Señalética urbana · Series',
   },
 ];
 
@@ -243,11 +219,11 @@ const MATERIALES_ACERO: Array<{
   {
     muestra: 'inox',
     foto: FOTOS.inox,
-    nombre: 'Acero inoxidable',
+    nombre: 'Acero inoxidable AISI 304',
     resultado: 'Recocido negro sin bajo relieve',
     descripcion:
       'Marcado en frío con láser fibra MOPA sin quitar material, o grabado con surco para piezas expuestas a abrasión severa.',
-    usos: 'Placas técnicas, señalética inoxidable, trazabilidad',
+    usos: 'Placas técnicas · Trazabilidad · Señalética',
   },
   {
     muestra: 'color',
@@ -255,17 +231,17 @@ const MATERIALES_ACERO: Array<{
     nombre: 'Color sobre inoxidable',
     resultado: 'Oxidación controlada sin tintas',
     descripcion:
-      'Logramos dorados, azules, violetas y turquesas mediante control preciso de pulso láser directamente sobre el metal.',
-    usos: 'Logos corporativos, identificación visual, piezas especiales',
+      'Dorados, azules, violetas y turquesas obtenidos por control preciso de pulso láser directamente sobre el metal.',
+    usos: 'Logos corporativos · Identificación visual',
   },
   {
     muestra: 'anodizado',
     foto: FOTOS.anodizado,
     nombre: 'Aluminio anodizado y chapa',
-    resultado: 'Alto contraste, lectura a distancia',
+    resultado: 'Contraste y lectura a distancia',
     descripcion:
       'Rotulación permanente en aluminio anodizado y grabado que descubre el metal brillante sobre chapa pintada.',
-    usos: 'Frentes de tablero, gabinetes, escalas y carcasas',
+    usos: 'Frentes de tablero · Gabinetes · Escalas',
   },
 ];
 
@@ -274,50 +250,50 @@ type MaterialItem = (typeof MATERIALES_PIEDRA)[number];
 const INDUSTRIAS = [
   {
     titulo: 'Marmolerías y funeraria',
-    texto: 'Lápidas, placas para nichos, columbarios y tercerización de grabado CNC en granito Negro Brasil, Gris Mara y Carrara.',
+    texto: 'Lápidas, placas para nichos, columbarios y tercerización CNC en Negro Brasil, Gris Mara y Carrara.',
   },
   {
     titulo: 'Arquitectura y señalética',
-    texto: 'Placas institucionales, numeración exterior y cartelería permanente combinando piedra natural y acero inoxidable.',
+    texto: 'Placas institucionales, numeración exterior y cartelería permanente en piedra natural y acero.',
   },
   {
     titulo: 'Tableristas y energía',
-    texto: 'Frentes de tablero mecanizados y rotulados en aluminio anodizado, acero inoxidable o chapa pintada.',
+    texto: 'Frentes de tablero mecanizados y rotulados en aluminio anodizado, inoxidable o chapa pintada.',
   },
   {
     titulo: 'Oil & Gas y minería',
-    texto: 'Identificación de válvulas, bridas y equipos en acero inoxidable con grabado profundo resistente a abrasión.',
+    texto: 'Identificación de válvulas, bridas y equipos en inoxidable con grabado profundo resistente a abrasión.',
   },
   {
     titulo: 'Farmacéutica y alimentaria',
-    texto: 'Marcado por recocido en frío sobre inoxidable para trazabilidad sin cavidades ni desprendimiento de material.',
+    texto: 'Marcado por recocido en frío sobre acero inoxidable para trazabilidad sin cavidades.',
   },
   {
     titulo: 'Fabricantes de equipos',
-    texto: 'Placas de características, códigos QR, números de serie y piezas mecanizadas para producción en serie.',
+    texto: 'Placas de características, códigos QR, números de serie y piezas mecanizadas en serie.',
   },
 ];
 
 const PASOS = [
   {
     numero: '01',
-    titulo: 'Elegís piedra o metal',
-    texto: 'Indicás el material, la medida (estándar o especial) y el texto o plano (DXF, DWG, PDF o foto con cotas).',
+    titulo: 'Material y plano',
+    texto: 'Definimos piedra o metal, la medida y el texto o archivo técnico (DXF, DWG, PDF o foto con cotas).',
   },
   {
     numero: '02',
-    titulo: 'Cotización clara',
-    texto: 'Te enviamos un presupuesto formal con plazo de entrega, terminación de grabado y condiciones comerciales.',
+    titulo: 'Cotización formal',
+    texto: 'Enviamos presupuesto con plazo de entrega, tipo de terminación y condiciones comerciales.',
   },
   {
     numero: '03',
-    titulo: 'Fabricación en taller',
-    texto: 'Mecanizamos la piedra con fresa diamantada y relleno epoxi liso, o grabamos el metal con láser fibra MOPA en Pilar.',
+    titulo: 'Producción en taller',
+    texto: 'Mecanizamos piedra con fresa diamantada y relleno epoxi liso, o grabamos metal con láser MOPA en Pilar.',
   },
   {
     numero: '04',
-    titulo: 'Entrega lista para colocar',
-    texto: 'Retirás en el taller o coordinamos el envío a todo el país con embalaje protector.',
+    titulo: 'Entrega',
+    texto: 'Retiro en taller o envío a todo el país con embalaje protector, lista para instalar.',
   },
 ];
 
@@ -327,13 +303,11 @@ const MARQUESINA = [
   'Granito Gris Mara',
   'Bajo relieve CNC',
   'Relleno epoxi liso',
-  'Placas 20×30 · 30×40 · 40×60',
   'Acero inoxidable AISI 304',
   'Láser fibra MOPA',
   'Grabado en color',
   'Frentes de tablero',
   'Aluminio anodizado',
-  'Códigos QR y DataMatrix',
 ];
 
 const ORIFICIOS = ['MARCHA', 'PARADA', 'RESET', 'AUTO', 'MANUAL', 'ALARMA'] as const;
@@ -342,8 +316,8 @@ type Orificio = (typeof ORIFICIOS)[number];
 const DURACION_CICLO = 4800;
 
 const CLASE_CAMPO =
-  'w-full rounded-lg border border-stone-300 bg-white px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 transition focus:border-amber-700 focus:outline-none focus:ring-4 focus:ring-amber-700/15';
-const CLASE_ETIQUETA = 'mb-2 block text-sm font-medium text-stone-700';
+  'w-full rounded-none border border-[#D4D0C8] bg-white px-4 py-3 text-sm text-[#111110] placeholder:text-[#8C8880] transition focus:border-[#111110] focus:outline-none';
+const CLASE_ETIQUETA = 'mb-2 block text-[11px] font-medium uppercase tracking-[0.14em] text-[#5C5A55]';
 
 function formatearPeso(bytes: number) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -374,7 +348,7 @@ export default function Home() {
   }
 
   return (
-    <div className="np-pagina flex min-h-screen flex-col bg-white font-sans text-stone-900 antialiased selection:bg-amber-200">
+    <div className="np-pagina flex min-h-screen flex-col bg-[#F7F6F3] text-[#111110] antialiased selection:bg-[#111110] selection:text-[#F7F6F3]">
       <style dangerouslySetInnerHTML={{ __html: ESTILOS }} />
       <Encabezado />
       <main>
@@ -409,7 +383,7 @@ function Encabezado() {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const avance = max > 0 ? Math.min(1, window.scrollY / max) : 0;
       if (barraRef.current) barraRef.current.style.transform = `scaleX(${avance})`;
-      setConSombra(window.scrollY > 8);
+      setConSombra(window.scrollY > 12);
     };
     const alDesplazar = () => {
       if (!frame) frame = window.requestAnimationFrame(actualizar);
@@ -443,14 +417,14 @@ function Encabezado() {
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b bg-white/92 backdrop-blur-md transition-shadow duration-300 ${
-        conSombra ? 'border-stone-200 shadow-[0_10px_30px_-18px_rgba(28,25,23,0.28)]' : 'border-transparent'
+      className={`sticky top-0 z-40 border-b bg-[#F7F6F3]/95 backdrop-blur-md transition-colors duration-300 ${
+        conSombra ? 'border-[#DCD8D0]' : 'border-transparent'
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-6 lg:px-8">
         <Logo />
 
-        <nav aria-label="Principal" className="hidden items-center gap-6 text-sm font-medium text-stone-600 lg:flex">
+        <nav aria-label="Principal" className="hidden items-center gap-8 text-[13px] font-medium tracking-[0.04em] text-[#5C5A55] lg:flex">
           {ENLACES.filter((e) => !e.soloMovil).map((e) => {
             const esActiva = activa === e.href.slice(1);
             return (
@@ -458,19 +432,22 @@ function Encabezado() {
                 key={e.href}
                 href={e.href}
                 aria-current={esActiva ? 'true' : undefined}
-                className={`group relative py-1 transition-colors hover:text-stone-900 ${esActiva ? 'text-stone-950 font-semibold' : ''}`}
+                className={`group relative py-1 transition-colors hover:text-[#111110] ${esActiva ? 'text-[#111110]' : ''}`}
               >
                 {e.texto}
                 <span
-                  className={`np-grad-piedra absolute -bottom-0.5 left-0 h-0.5 w-full origin-left rounded-full transition-transform duration-300 ${
+                  className={`absolute -bottom-0.5 left-0 h-px w-full origin-left bg-[#9A7B4F] transition-transform duration-300 ${
                     esActiva ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
                   }`}
                 />
               </a>
             );
           })}
-          <a href="#cotizar" className="np-btn-piedra rounded-lg px-5 py-2.5 font-semibold text-white">
-            Cotizar placa
+          <a
+            href="#cotizar"
+            className="border border-[#111110] bg-[#111110] px-5 py-2.5 text-[12px] font-medium uppercase tracking-[0.12em] text-[#F7F6F3] transition-colors hover:bg-transparent hover:text-[#111110]"
+          >
+            Cotizar
           </a>
         </nav>
 
@@ -478,29 +455,22 @@ function Encabezado() {
           type="button"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-expanded={menuOpen}
-          aria-label={menuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
-          className="inline-flex items-center gap-2 rounded-lg border border-stone-300 px-3 py-2 text-sm font-medium text-stone-700 transition-colors hover:border-stone-900 hover:text-stone-950 lg:hidden"
+          aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+          className="inline-flex items-center gap-2 border border-[#D4D0C8] px-3 py-2 text-xs font-medium uppercase tracking-[0.1em] text-[#111110] lg:hidden"
         >
           {menuOpen ? 'Cerrar' : 'Menú'}
-          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-            {menuOpen ? (
-              <path strokeLinecap="round" strokeWidth="1.5" d="M6 18L18 6M6 6l12 12" />
-            ) : (
-              <path strokeLinecap="round" strokeWidth="1.5" d="M4 6h16M4 12h16M4 18h16" />
-            )}
-          </svg>
         </button>
       </div>
 
       {menuOpen && (
-        <div className="np-caer border-t border-stone-200 bg-white px-4 pb-6 pt-2 lg:hidden">
+        <div className="border-t border-[#DCD8D0] bg-[#F7F6F3] px-5 pb-6 pt-2 lg:hidden">
           {ENLACES.map((e) => (
             <a
               key={e.href}
               href={e.href}
               onClick={() => setMenuOpen(false)}
-              className={`block border-b border-stone-100 py-3 text-base transition-colors hover:text-amber-800 ${
-                activa === e.href.slice(1) ? 'font-semibold text-stone-950' : 'text-stone-700'
+              className={`block border-b border-[#E5E2DC] py-3.5 text-sm transition-colors hover:text-[#9A7B4F] ${
+                activa === e.href.slice(1) ? 'font-semibold text-[#111110]' : 'text-[#5C5A55]'
               }`}
             >
               {e.texto}
@@ -509,9 +479,9 @@ function Encabezado() {
           <a
             href="#cotizar"
             onClick={() => setMenuOpen(false)}
-            className="np-btn-piedra mt-4 block rounded-lg px-4 py-3 text-center font-semibold text-white"
+            className="mt-5 block bg-[#111110] px-4 py-3.5 text-center text-xs font-medium uppercase tracking-[0.14em] text-[#F7F6F3]"
           >
-            Cotizar placa
+            Cotizar trabajo
           </a>
         </div>
       )}
@@ -519,86 +489,77 @@ function Encabezado() {
       <div
         ref={barraRef}
         aria-hidden="true"
-        className="np-grad-piedra absolute inset-x-0 -bottom-px h-0.5 origin-left"
+        className="absolute inset-x-0 -bottom-px h-px origin-left bg-[#9A7B4F]"
         style={{ transform: 'scaleX(0)' }}
       />
     </header>
   );
 }
 
-/* ───────────────────────── 2. PORTADA (ESTILO MARMOLERÍA INTERNACIONAL) ───────────────────────── */
+/* ───────────────────────── 2. PORTADA ───────────────────────── */
 
 function Hero() {
-  function moverFoco(e: ReactPointerEvent<HTMLElement>) {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
-  }
-
   return (
-    <section id="inicio" onPointerMove={moverFoco} className="relative isolate overflow-hidden bg-[#141210] text-stone-50">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="np-textura-basalto absolute inset-0" />
-        <div className="np-orbe absolute -left-40 -top-40 h-[30rem] w-[30rem] rounded-full bg-amber-700/15 blur-3xl" />
-        <div className="np-orbe np-orbe-lento absolute -bottom-48 -right-32 hidden h-[28rem] w-[28rem] rounded-full bg-stone-500/20 blur-3xl sm:block" />
-        <div className="np-foco-calido absolute inset-0" />
-      </div>
+    <section id="inicio" className="relative overflow-hidden bg-[#0E0E0D] text-[#F5F4F0]">
+      <div aria-hidden="true" className="np-textura-obsidiana pointer-events-none absolute inset-0" />
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-24">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-5 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-24">
         <div className="lg:col-span-6">
-          <p className="np-entrada flex items-center gap-3 text-sm font-medium tracking-wide text-amber-300">
-            <span className="h-px w-8 bg-amber-400/80" />
-            Marmolería CNC &amp; Grabado en Acero · Pilar, Bs. As.
+          <p className="np-entrada flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.22em] text-[#C2A87E]">
+            <span className="h-px w-8 bg-[#9A7B4F]" />
+            Pilar, Buenos Aires · Est. Industrial
           </p>
           <h1
-            className="np-entrada mt-5 font-serif text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]"
-            style={{ animationDelay: '100ms' }}
+            className="np-entrada font-display mt-6 text-[2.9rem] font-normal leading-[1.02] tracking-[-0.015em] sm:text-6xl lg:text-[4.25rem]"
+            style={{ animationDelay: '90ms' }}
           >
-            Mármoles, granitos y <span className="np-texto-bronce">acero inoxidable</span> grabados a medida
+            Mármol, granito <br className="hidden sm:inline" />
+            <span className="italic text-[#C2A87E]">y acero</span> grabados con precisión.
           </h1>
           <p
-            className="np-entrada mt-6 max-w-xl text-lg leading-relaxed text-stone-300"
-            style={{ animationDelay: '200ms' }}
+            className="np-entrada mt-7 max-w-lg text-[15px] leading-[1.7] text-[#A8A49C]"
+            style={{ animationDelay: '180ms' }}
           >
             Especialistas en placas de piedra natural mecanizadas en bajo relieve CNC con relleno epoxi liso para
             exterior, y en grabado láser fibra MOPA sobre acero inoxidable, aluminio y frentes de tablero.
           </p>
-          <div className="np-entrada mt-10 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: '300ms' }}>
+          <div className="np-entrada mt-10 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: '270ms' }}>
             <a
               href="#piedra"
-              className="np-btn-piedra group inline-flex items-center justify-center gap-2 rounded-lg px-6 py-4 text-sm font-semibold text-white"
+              className="group inline-flex items-center justify-center gap-3 border border-[#F5F4F0] bg-[#F5F4F0] px-7 py-4 text-[12px] font-medium uppercase tracking-[0.14em] text-[#0E0E0D] transition-colors hover:bg-transparent hover:text-[#F5F4F0]"
             >
-              Ver mármoles y granitos
+              Mármoles y granitos
               <Flecha />
             </a>
             <a
               href="#metales"
-              className="group inline-flex items-center justify-center gap-2 rounded-lg border border-stone-500/50 bg-white/[0.04] px-6 py-4 text-sm font-semibold text-stone-100 transition-colors hover:border-cyan-400/70 hover:bg-white/[0.08]"
+              className="group inline-flex items-center justify-center gap-3 border border-white/25 px-7 py-4 text-[12px] font-medium uppercase tracking-[0.14em] text-[#F5F4F0] transition-colors hover:border-[#9A7B4F] hover:text-[#C2A87E]"
             >
-              Ver acero y láser MOPA
+              Acero y láser MOPA
               <Flecha />
             </a>
           </div>
         </div>
 
-        <div className="np-entrada relative lg:col-span-6" style={{ animationDelay: '250ms' }}>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-stone-500/30 bg-stone-900 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.9)]">
+        <div className="np-entrada relative lg:col-span-6" style={{ animationDelay: '220ms' }}>
+          <div className="relative aspect-[4/3] overflow-hidden border border-white/15 bg-[#161614]">
             <VideoFondo src={VIDEOS.hero} className="h-full w-full object-cover" respaldo={<GrabadoDemo />} />
           </div>
-          <span className="np-flotar absolute -left-4 top-14 hidden rounded-lg border border-amber-400/30 bg-stone-950/90 px-3 py-2 font-mono text-xs text-amber-200 shadow-xl backdrop-blur sm:block">
-            Fresa diamantada CNC
-          </span>
-          <span className="np-flotar np-flotar-2 absolute -right-3 bottom-20 hidden rounded-lg border border-cyan-400/30 bg-slate-950/90 px-3 py-2 font-mono text-xs text-cyan-200 shadow-xl backdrop-blur sm:block">
-            Láser fibra MOPA
-          </span>
+          <div className="mt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E8A82]">
+            <span>01 — CNC Fresa Diamantada</span>
+            <span>02 — Láser Fibra MOPA</span>
+          </div>
         </div>
       </div>
 
-      <div className="border-t border-white/10 bg-black/25">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
+      <div className="relative border-t border-white/10">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 px-5 sm:px-6 lg:grid-cols-4 lg:px-8">
           {DATOS_CLAVE.map((d, i) => (
-            <div key={d.texto} className="np-entrada py-6 pr-6" style={{ animationDelay: `${450 + i * 100}ms` }}>
-              <p className="font-mono text-lg font-semibold tabular-nums text-stone-100">
+            <div
+              key={d.texto}
+              className={`py-7 pr-6 ${i > 0 ? 'lg:border-l lg:border-white/10 lg:pl-8' : ''}`}
+            >
+              <p className="font-mono text-base font-medium tabular-nums text-[#F5F4F0]">
                 {d.numero !== undefined ? (
                   <>
                     {d.prefijo}
@@ -609,7 +570,7 @@ function Hero() {
                   d.valor
                 )}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-stone-400">{d.texto}</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#8E8A82]">{d.texto}</p>
             </div>
           ))}
         </div>
@@ -620,16 +581,16 @@ function Hero() {
 
 function Marquesina() {
   return (
-    <div className="np-marquesina-wrap relative overflow-hidden border-b border-stone-200 bg-stone-50 py-5">
+    <div className="np-marquesina-wrap relative overflow-hidden border-b border-[#E5E2DC] bg-white py-5">
       <div className="np-marquesina flex w-max">
         {[0, 1].map((copia) => (
           <ul key={copia} aria-hidden={copia === 1 ? true : undefined} className="flex shrink-0 items-center">
             {MARQUESINA.map((t) => (
               <li
                 key={t}
-                className="flex items-center gap-6 whitespace-nowrap pr-6 text-sm font-medium uppercase tracking-[0.2em] text-stone-500"
+                className="flex items-center gap-8 whitespace-nowrap pr-8 font-mono text-[11px] uppercase tracking-[0.22em] text-[#6E6B64]"
               >
-                <span className="h-1.5 w-1.5 rotate-45 bg-amber-700/80" />
+                <span className="h-1 w-1 rounded-full bg-[#9A7B4F]" />
                 {t}
               </li>
             ))}
@@ -640,7 +601,7 @@ function Marquesina() {
   );
 }
 
-/* ───────────────────────── 3. MÁRMOLES Y GRANITOS (PRIMER LUGAR + MEDIDAS ESTÁNDAR) ───────────────────────── */
+/* ───────────────────────── 3. MÁRMOLES Y GRANITOS ───────────────────────── */
 
 function SeccionPiedra({
   onCotizar,
@@ -655,20 +616,19 @@ function SeccionPiedra({
   const fotoVariedad = FOTOS[variedad];
 
   return (
-    <section id="piedra" className="border-b border-stone-200 bg-stone-50 py-24">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+    <section id="piedra" className="border-b border-[#E5E2DC] bg-[#F7F6F3] py-24 lg:py-28">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-14 px-5 sm:px-6 lg:grid-cols-12 lg:px-8">
         <Revelar className="lg:col-span-6">
           <EncabezadoSeccion
-            tono="piedra"
-            antetitulo="División principal · Marmolería CNC"
-            titulo="Mármoles y granitos grabados en bajo relieve"
-            texto="Trabajamos para cementerios parque, marmolerías, casas velatorias y proyectos arquitectónicos. Mecanizamos con fresa de punta diamantada y aplicamos relleno epoxi liso de alta durabilidad para exterior."
+            indice="01"
+            antetitulo="Marmolería CNC"
+            titulo="Mármoles y granitos en bajo relieve"
+            texto="Producimos para cementerios parque, marmolerías, casas velatorias y proyectos arquitectónicos. Mecanizado con fresa de punta diamantada y relleno epoxi liso apto para exterior."
           />
 
-          {/* Selector de piedra */}
-          <div className="mt-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">
-              1. Elegí el tipo de piedra
+          <div className="mt-10">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E6B64]">
+              Material
             </p>
             <div className="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="Variedades de piedra">
               {(Object.keys(VARIEDADES_PIEDRA) as VariedadPiedra[]).map((k) => {
@@ -680,10 +640,10 @@ function SeccionPiedra({
                     role="tab"
                     aria-selected={activo}
                     onClick={() => setVariedad(k)}
-                    className={`rounded-lg border px-4 py-2.5 text-xs font-semibold transition-all ${
+                    className={`border px-4 py-2.5 text-xs font-medium tracking-[0.04em] transition-colors ${
                       activo
-                        ? 'border-stone-900 bg-stone-900 text-amber-200 shadow-sm'
-                        : 'border-stone-300 bg-white text-stone-700 hover:border-stone-600'
+                        ? 'border-[#111110] bg-[#111110] text-[#F7F6F3]'
+                        : 'border-[#D4D0C8] bg-white text-[#5C5A55] hover:border-[#111110] hover:text-[#111110]'
                     }`}
                   >
                     {VARIEDADES_PIEDRA[k].etiqueta}
@@ -693,12 +653,11 @@ function SeccionPiedra({
             </div>
           </div>
 
-          {/* Selector de medidas estándar */}
-          <div className="mt-7">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">
-              2. Elegí la medida estándar
+          <div className="mt-8">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E6B64]">
+              Medida estándar
             </p>
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4" role="radiogroup" aria-label="Medidas estándar de placa">
+            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4" role="radiogroup" aria-label="Medidas estándar de placa">
               {(Object.keys(MEDIDAS_PIEDRA) as MedidaPiedra[]).map((m) => {
                 const activo = m === medida;
                 const info = MEDIDAS_PIEDRA[m];
@@ -709,31 +668,28 @@ function SeccionPiedra({
                     role="radio"
                     aria-checked={activo}
                     onClick={() => setMedida(m)}
-                    className={`rounded-xl border p-3 text-left transition-all ${
+                    className={`border p-3 text-left transition-colors ${
                       activo
-                        ? 'border-amber-700 bg-amber-50/70 shadow-sm ring-1 ring-amber-700/30'
-                        : 'border-stone-300 bg-white hover:border-stone-500'
+                        ? 'border-[#9A7B4F] bg-white text-[#111110] shadow-[inset_0_-2px_0_#9A7B4F]'
+                        : 'border-[#D4D0C8] bg-transparent text-[#5C5A55] hover:border-[#111110]'
                     }`}
                   >
-                    <span className={`block font-mono text-sm font-bold ${activo ? 'text-stone-950' : 'text-stone-800'}`}>
-                      {info.etiqueta}
-                    </span>
-                    <span className="mt-0.5 block text-[11px] text-stone-500">{info.subtitulo}</span>
+                    <span className="block font-mono text-xs font-medium text-[#111110]">{info.etiqueta}</span>
+                    <span className="mt-1 block text-[11px] text-[#7A7770]">{info.subtitulo}</span>
                   </button>
                 );
               })}
             </div>
-            <p className="mt-2.5 text-xs text-stone-600">
-              <strong className="font-semibold text-stone-800">Uso habitual:</strong> {dim.uso}. Espesor estándar{' '}
-              {actual.espesor}.
+            <p className="mt-3 text-xs text-[#6E6B64]">
+              Aplicación habitual: <span className="text-[#111110]">{dim.uso}</span> · Espesor {actual.espesor}.
             </p>
           </div>
 
-          <dl className="mt-8 divide-y divide-stone-200 border-y border-stone-200 text-sm">
+          <dl className="mt-10 divide-y divide-[#E5E2DC] border-y border-[#E5E2DC] text-sm">
             {FICHA_PIEDRA.map(([dato, valor]) => (
-              <div key={dato} className="grid grid-cols-3 gap-4 py-3 transition-colors hover:bg-stone-100/70">
-                <dt className="font-medium text-stone-900">{dato}</dt>
-                <dd className="col-span-2 text-stone-600">{valor}</dd>
+              <div key={dato} className="grid grid-cols-3 gap-4 py-3.5">
+                <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#6E6B64]">{dato}</dt>
+                <dd className="col-span-2 text-[#111110]">{valor}</dd>
               </div>
             ))}
           </dl>
@@ -741,32 +697,32 @@ function SeccionPiedra({
           <button
             type="button"
             onClick={() => onCotizar(variedad, medida)}
-            className="np-btn-piedra group mt-8 inline-flex items-center gap-2 rounded-lg px-7 py-4 text-sm font-semibold text-white"
+            className="group mt-10 inline-flex items-center gap-3 border border-[#111110] bg-[#111110] px-7 py-4 text-[12px] font-medium uppercase tracking-[0.14em] text-[#F7F6F3] transition-colors hover:bg-transparent hover:text-[#111110]"
           >
             Cotizar {actual.etiqueta} ({dim.etiqueta})
             <Flecha />
           </button>
         </Revelar>
 
-        <Revelar retraso={120} className="lg:col-span-6 lg:sticky lg:top-24">
-          <div className="rounded-2xl border border-stone-300 bg-white p-5 shadow-[0_30px_70px_-35px_rgba(28,25,23,0.4)]">
-            <div className="mb-3 flex items-center justify-between text-xs">
-              <span className="font-semibold text-stone-900">{actual.etiqueta}</span>
-              <span className="rounded-full bg-stone-100 px-3 py-1 font-mono font-medium text-stone-700">
+        <Revelar retraso={120} className="lg:col-span-6 lg:sticky lg:top-28">
+          <div className="border border-[#DCD8D0] bg-white p-5">
+            <div className="mb-4 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.16em]">
+              <span className="text-[#111110]">{actual.etiqueta}</span>
+              <span className="text-[#6E6B64]">
                 {dim.etiqueta} · {actual.espesor}
               </span>
             </div>
 
-            <div className={`group relative ${dim.proporcion} overflow-hidden rounded-xl border border-stone-300 bg-stone-200`}>
+            <div className={`group relative ${dim.proporcion} overflow-hidden bg-[#ECEAE4]`}>
               <Foto
                 src={fotoVariedad}
                 alt={`Placa en ${actual.etiqueta} de ${dim.etiqueta}`}
-                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                 respaldo={<Muestra tipo={actual.muestra} medida={dim.etiqueta} />}
               />
             </div>
 
-            <p className="mt-4 border-l-2 border-amber-700 pl-3 text-xs leading-relaxed text-stone-600">
+            <p className="mt-4 border-l border-[#9A7B4F] pl-4 text-xs leading-relaxed text-[#5C5A55]">
               {actual.nota}
             </p>
           </div>
@@ -776,60 +732,52 @@ function SeccionPiedra({
   );
 }
 
-/* ───────────────────────── 4. MATERIALES ORDENADOS (SIN MEZCLAR) ───────────────────────── */
+/* ───────────────────────── 4. CATÁLOGO ORDENADO ───────────────────────── */
 
 function SeccionMateriales() {
   return (
-    <section id="materiales" className="bg-white py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="materiales" className="bg-white py-24 lg:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <Revelar>
           <EncabezadoSeccion
-            tono="piedra"
-            antetitulo="Catálogo ordenado"
-            titulo="Materiales y terminaciones"
-            texto="Separamos claramente nuestra línea de marmolería CNC de la línea de metales con láser fibra MOPA para que encuentres rápido el acabado que necesitás."
+            indice="02"
+            antetitulo="Catálogo"
+            titulo="Materiales ordenados por línea"
+            texto="Dos familias de producción bien separadas para elegir con claridad el acabado y la tecnología adecuada."
           />
         </Revelar>
 
-        {/* Bloque 1: Mármoles y Granitos */}
-        <div className="mt-14">
+        <div className="mt-16">
           <Revelar>
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-stone-200 pb-3">
-              <div>
-                <h3 className="font-serif text-2xl font-semibold text-stone-900">1. Mármoles y granitos</h3>
-                <p className="mt-1 text-sm text-stone-600">Mecanizado CNC en bajo relieve con relleno epoxi liso.</p>
-              </div>
-              <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-700">
-                Línea piedra natural
+            <div className="mb-8 flex flex-wrap items-baseline justify-between gap-4 border-b border-[#E5E2DC] pb-4">
+              <h3 className="font-display text-3xl font-normal text-[#111110]">Mármoles y granitos</h3>
+              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#9A7B4F]">
+                Línea 01 · CNC Bajo Relieve
               </span>
             </div>
           </Revelar>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {MATERIALES_PIEDRA.map((m, i) => (
-              <Revelar key={m.nombre} retraso={i * 90} className="h-full">
-                <TarjetaMaterial material={m} tono="piedra" />
+              <Revelar key={m.nombre} retraso={i * 80} className="h-full">
+                <TarjetaMaterial material={m} />
               </Revelar>
             ))}
           </div>
         </div>
 
-        {/* Bloque 2: Aceros y Metales */}
-        <div className="mt-16">
+        <div className="mt-20">
           <Revelar>
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-3">
-              <div>
-                <h3 className="font-serif text-2xl font-semibold text-slate-900">2. Aceros y metales técnicos</h3>
-                <p className="mt-1 text-sm text-slate-600">Láser fibra MOPA, recocido en frío, color y frentes de tablero.</p>
-              </div>
-              <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                Línea metal y láser
+            <div className="mb-8 flex flex-wrap items-baseline justify-between gap-4 border-b border-[#E5E2DC] pb-4">
+              <h3 className="font-display text-3xl font-normal text-[#111110]">Aceros y metales técnicos</h3>
+              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5C5A55]">
+                Línea 02 · Láser Fibra MOPA
               </span>
             </div>
           </Revelar>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {MATERIALES_ACERO.map((m, i) => (
-              <Revelar key={m.nombre} retraso={i * 90} className="h-full">
-                <TarjetaMaterial material={m} tono="acero" />
+              <Revelar key={m.nombre} retraso={i * 80} className="h-full">
+                <TarjetaMaterial material={m} />
               </Revelar>
             ))}
           </div>
@@ -839,129 +787,92 @@ function SeccionMateriales() {
   );
 }
 
-function TarjetaMaterial({ material: m, tono }: { material: MaterialItem; tono: 'piedra' | 'acero' }) {
-  const ref = useRef<HTMLElement>(null);
-  const esPiedra = tono === 'piedra';
-
-  function alMover(e: ReactPointerEvent<HTMLElement>) {
-    const el = ref.current;
-    if (e.pointerType !== 'mouse' || !el) return;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    const y = (e.clientY - r.top) / r.height;
-    el.style.setProperty('--rx', `${((0.5 - y) * 6).toFixed(2)}deg`);
-    el.style.setProperty('--ry', `${((x - 0.5) * 6).toFixed(2)}deg`);
-    el.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
-    el.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
-  }
-
-  function alSalir() {
-    ref.current?.style.setProperty('--rx', '0deg');
-    ref.current?.style.setProperty('--ry', '0deg');
-  }
-
+function TarjetaMaterial({ material: m }: { material: MaterialItem }) {
   return (
-    <article
-      ref={ref}
-      onPointerMove={alMover}
-      onPointerLeave={alSalir}
-      className={`np-tarjeta group relative flex h-full flex-col overflow-hidden rounded-xl border bg-white ${
-        esPiedra ? 'border-stone-200 np-tarjeta-piedra' : 'border-slate-200'
-      }`}
-    >
-      <div className="aspect-[4/3] overflow-hidden">
+    <article className="group flex h-full flex-col border border-[#E5E2DC] bg-[#F7F6F3] transition-colors duration-300 hover:border-[#111110]">
+      <div className="aspect-[4/3] overflow-hidden bg-[#ECEAE4]">
         <Foto
           src={m.foto}
           alt={m.nombre}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
           respaldo={<Muestra tipo={m.muestra} />}
         />
       </div>
       <div className="flex flex-1 flex-col p-6">
-        <h4 className="text-lg font-semibold text-stone-900">{m.nombre}</h4>
-        <p className={`mt-1 text-sm font-medium ${esPiedra ? 'text-amber-800' : 'text-blue-700'}`}>{m.resultado}</p>
-        <p className="mt-3 flex-1 text-sm leading-relaxed text-stone-600">{m.descripcion}</p>
-        <p className="mt-5 border-t border-stone-100 pt-4 text-xs text-stone-500">{m.usos}</p>
+        <h4 className="font-display text-2xl font-medium text-[#111110]">{m.nombre}</h4>
+        <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#9A7B4F]">{m.resultado}</p>
+        <p className="mt-4 flex-1 text-sm leading-relaxed text-[#5C5A55]">{m.descripcion}</p>
+        <p className="mt-6 border-t border-[#E5E2DC] pt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[#7A7770]">
+          {m.usos}
+        </p>
       </div>
     </article>
   );
 }
 
-/* ───────────────────────── 5. DIVISIÓN ACEROS Y METALES ───────────────────────── */
+/* ───────────────────────── 5. ACERO Y METALES ───────────────────────── */
 
 function SeccionAceros() {
   return (
-    <section id="metales" className="border-y border-slate-200 bg-slate-50 py-24">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <Revelar className="lg:col-span-7">
+    <section id="metales" className="border-y border-[#E5E2DC] bg-[#F7F6F3] py-24 lg:py-28">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-5 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <Revelar className="lg:col-span-6">
           <EncabezadoSeccion
-            tono="acero"
-            antetitulo="Segunda división · Acero y metales"
-            titulo="Grabado láser MOPA y frentes de tablero"
-            texto="Marcamos acero inoxidable AISI 304 y 316L mediante recocido en frío (negro profundo, sin bajo relieve), color por oxidación controlada o grabado profundo. Además, mecanizamos y rotulamos frentes de tablero en aluminio anodizado y chapa pintada en la misma pieza."
+            indice="03"
+            antetitulo="Metales y láser"
+            titulo="Acero inoxidable y frentes de tablero"
+            texto="Marcamos AISI 304 y 316L mediante recocido negro en frío (sin bajo relieve), oxidación en color o surco profundo. También mecanizamos y rotulamos frentes de tablero en aluminio anodizado y chapa pintada en la misma pieza."
           />
-          <dl className="mt-8 divide-y divide-slate-200 border-y border-slate-200 text-sm">
+          <dl className="mt-10 divide-y divide-[#E5E2DC] border-y border-[#E5E2DC] text-sm">
             {FICHA_ACEROS.map(([dato, valor]) => (
-              <div key={dato} className="grid grid-cols-3 gap-4 py-3 transition-colors hover:bg-white">
-                <dt className="font-medium text-slate-900">{dato}</dt>
-                <dd className="col-span-2 text-slate-600">{valor}</dd>
+              <div key={dato} className="grid grid-cols-3 gap-4 py-3.5">
+                <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#6E6B64]">{dato}</dt>
+                <dd className="col-span-2 text-[#111110]">{valor}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-6 border-l-2 border-blue-600 pl-4 text-sm leading-relaxed text-slate-600">
-            Ideal para placas técnicas, trazabilidad industrial, señalética inoxidable y tableristas que buscan entregar
-            el frente listo para montar.
-          </p>
           <a
             href="#cotizar"
-            className="np-btn group mt-8 inline-flex items-center gap-2 rounded-lg px-7 py-4 text-sm font-semibold text-white"
+            className="group mt-10 inline-flex items-center gap-3 border border-[#111110] bg-[#111110] px-7 py-4 text-[12px] font-medium uppercase tracking-[0.14em] text-[#F7F6F3] transition-colors hover:bg-transparent hover:text-[#111110]"
           >
             Cotizar trabajo en acero
             <Flecha />
           </a>
         </Revelar>
 
-        <Revelar retraso={150} className="lg:col-span-5">
-          <div className="aspect-square min-h-[22rem] overflow-hidden rounded-2xl border border-slate-200 shadow-[0_30px_60px_-30px_rgba(2,6,23,0.5)] sm:aspect-[4/3]">
-            <PanelFrente />
-          </div>
-          <p className="mt-3 flex items-center gap-2 text-xs text-slate-500">
-            <span className="np-parpadeo h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-500" />
-            Probá los pulsadores: así queda cada rótulo alineado con su orificio.
-          </p>
-          {FOTOS.frentes && (
-            <div className="mt-4 aspect-[16/9] overflow-hidden rounded-xl border border-slate-200">
-              <Foto
-                src={FOTOS.frentes}
-                alt="Frente de tablero mecanizado y rotulado"
-                className="h-full w-full object-cover"
-                respaldo={null}
-              />
+        <Revelar retraso={120} className="lg:col-span-6">
+          <div className="space-y-4">
+            <div className="aspect-[4/3] overflow-hidden border border-[#DCD8D0] bg-[#161614]">
+              <PanelFrente />
             </div>
-          )}
+            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#6E6B64]">
+              <span>Simulador interactivo de frente de tablero</span>
+              <span>Probá los pulsadores</span>
+            </div>
+          </div>
         </Revelar>
       </div>
     </section>
   );
 }
 
-/* ───────────────────────── 6. SERVICIOS ───────────────────────── */
+/* ───────────────────────── 6. CAPACIDADES / SERVICIOS ───────────────────────── */
 
 function SeccionServicios() {
   return (
-    <section id="servicios" className="bg-white py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="servicios" className="bg-white py-24 lg:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <Revelar>
           <EncabezadoSeccion
-            tono="piedra"
-            antetitulo="Qué hacemos"
-            titulo="Marmolería de precisión y taller metalúrgico"
-            texto="Dos procesos especializados bajo un mismo techo: fresa diamantada CNC para piedra natural y láser fibra MOPA para acero y metales técnicos."
+            indice="04"
+            antetitulo="Capacidades"
+            titulo="Ingeniería aplicada a piedra y metal"
+            texto="Dos líneas de proceso independientes en el mismo taller, con control directo sobre plazos y terminación."
           />
         </Revelar>
-        <div className="mt-14 grid gap-12 lg:grid-cols-2">
-          <GrupoServicios titulo="Mármoles y granitos" nota="Fresa diamantada CNC" tono="piedra" items={SERVICIOS_PIEDRA} />
-          <GrupoServicios titulo="Acero y metales" nota="Láser fibra MOPA" tono="acero" items={SERVICIOS_ACERO} />
+        <div className="mt-16 grid gap-14 lg:grid-cols-2">
+          <GrupoServicios titulo="Mármoles y granitos" nota="Fresa diamantada CNC" items={SERVICIOS_PIEDRA} />
+          <GrupoServicios titulo="Acero y metales" nota="Láser fibra MOPA" items={SERVICIOS_ACERO} />
         </div>
       </div>
     </section>
@@ -971,49 +882,30 @@ function SeccionServicios() {
 function GrupoServicios({
   titulo,
   nota,
-  tono,
   items,
 }: {
   titulo: string;
   nota: string;
-  tono: 'piedra' | 'acero';
   items: Array<{ titulo: string; texto: string }>;
 }) {
-  const esPiedra = tono === 'piedra';
   return (
     <div>
       <Revelar>
-        <div className="flex items-center justify-between gap-4 pb-3">
-          <h3 className="font-serif text-xl font-semibold text-stone-900">{titulo}</h3>
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-medium ${
-              esPiedra ? 'bg-stone-200/80 text-stone-800' : 'bg-blue-50 text-blue-700'
-            }`}
-          >
-            {nota}
-          </span>
+        <div className="flex items-baseline justify-between gap-4 border-b border-[#111110] pb-4">
+          <h3 className="font-display text-3xl font-normal text-[#111110]">{titulo}</h3>
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#9A7B4F]">{nota}</span>
         </div>
-        <div className={`h-0.5 rounded-full ${esPiedra ? 'np-grad-piedra' : 'np-grad'}`} />
       </Revelar>
-      <ul className="divide-y divide-stone-200">
+      <ul className="divide-y divide-[#E5E2DC]">
         {items.map((s, i) => (
           <li key={s.titulo}>
-            <Revelar retraso={100 + i * 80}>
-              <div className="group relative py-5 pl-6">
-                <span className="absolute bottom-5 left-0 top-5 w-0.5 rounded-full bg-stone-200" />
-                <span
-                  className={`absolute bottom-5 left-0 top-5 w-0.5 origin-top scale-y-0 rounded-full transition-transform duration-300 group-hover:scale-y-100 ${
-                    esPiedra ? 'bg-gradient-to-b from-stone-900 to-amber-700' : 'np-grad'
-                  }`}
-                />
-                <h4
-                  className={`font-semibold text-stone-900 transition-colors duration-300 ${
-                    esPiedra ? 'group-hover:text-amber-800' : 'group-hover:text-blue-700'
-                  }`}
-                >
-                  {s.titulo}
-                </h4>
-                <p className="mt-1 text-sm leading-relaxed text-stone-600">{s.texto}</p>
+            <Revelar retraso={80 + i * 70}>
+              <div className="py-6">
+                <div className="flex items-baseline gap-4">
+                  <span className="font-mono text-[11px] text-[#9A7B4F]">0{i + 1}</span>
+                  <h4 className="text-[15px] font-medium text-[#111110]">{s.titulo}</h4>
+                </div>
+                <p className="mt-2 pl-8 text-sm leading-relaxed text-[#5C5A55]">{s.texto}</p>
               </div>
             </Revelar>
           </li>
@@ -1023,28 +915,22 @@ function GrupoServicios({
   );
 }
 
-/* ───────────────────────── 7. INDUSTRIAS ───────────────────────── */
+/* ───────────────────────── 7. SECTORES ───────────────────────── */
 
 function SeccionIndustrias() {
   return (
-    <section id="industrias" className="border-t border-stone-200 bg-stone-50 py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="industrias" className="border-t border-[#E5E2DC] bg-[#F7F6F3] py-24 lg:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <Revelar>
-          <EncabezadoSeccion tono="piedra" antetitulo="Sectores" titulo="A quiénes proveemos" />
+          <EncabezadoSeccion indice="05" antetitulo="Sectores" titulo="A quiénes proveemos" />
         </Revelar>
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 grid gap-px border border-[#E5E2DC] bg-[#E5E2DC] sm:grid-cols-2 lg:grid-cols-3">
           {INDUSTRIAS.map((ind, i) => (
-            <Revelar key={ind.titulo} retraso={(i % 3) * 90} className="h-full">
-              <div className="group relative h-full overflow-hidden rounded-xl border border-stone-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-amber-700/40 hover:shadow-[0_24px_48px_-28px_rgba(28,25,23,0.28)]">
-                <span
-                  aria-hidden="true"
-                  className="np-grad-piedra absolute inset-x-0 top-0 h-0.5 origin-left scale-x-[0.18] transition-transform duration-500 group-hover:scale-x-100"
-                />
-                <span className="font-mono text-xs font-semibold text-amber-800">{String(i + 1).padStart(2, '0')}</span>
-                <h3 className="mt-2 text-lg font-semibold text-stone-900">{ind.titulo}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-stone-600">{ind.texto}</p>
-              </div>
-            </Revelar>
+            <div key={ind.titulo} className="bg-white p-8 transition-colors hover:bg-[#FAF9F6]">
+              <span className="font-mono text-[11px] text-[#9A7B4F]">{String(i + 1).padStart(2, '0')}</span>
+              <h3 className="font-display mt-3 text-2xl font-medium text-[#111110]">{ind.titulo}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-[#5C5A55]">{ind.texto}</p>
+            </div>
           ))}
         </div>
       </div>
@@ -1052,75 +938,25 @@ function SeccionIndustrias() {
   );
 }
 
-/* ───────────────────────── 8. CÓMO TRABAJAMOS ───────────────────────── */
+/* ───────────────────────── 8. PROCESO ───────────────────────── */
 
 function SeccionProceso() {
-  const [ref, visible] = useEnPantalla<HTMLOListElement>();
-  const [activo, setActivo] = useState(0);
-  const [pausado, setPausado] = useState(false);
-
-  useEffect(() => {
-    if (!visible || pausado) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = window.setInterval(() => setActivo((a) => (a + 1) % PASOS.length), 2800);
-    return () => window.clearInterval(t);
-  }, [visible, pausado]);
-
   return (
-    <section id="proceso" className="relative isolate overflow-hidden bg-[#141210] py-24 text-stone-50">
-      <div aria-hidden="true" className="np-textura-basalto absolute inset-0 -z-10 opacity-70" />
-      <div
-        aria-hidden="true"
-        className="np-orbe absolute -right-40 top-0 -z-10 h-96 w-96 rounded-full bg-amber-700/15 blur-3xl"
-      />
-
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="proceso" className="bg-[#0E0E0D] py-24 text-[#F5F4F0] lg:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <Revelar>
-          <EncabezadoSeccion oscuro tono="piedra" antetitulo="Proceso" titulo="Cómo trabajamos" />
+          <EncabezadoSeccion oscuro indice="06" antetitulo="Metodología" titulo="Cómo trabajamos" />
         </Revelar>
-
-        <div className="mt-14 hidden h-px overflow-hidden rounded-full bg-white/10 lg:block">
-          <div
-            className="np-grad-piedra h-full transition-[width] duration-700 ease-out"
-            style={{ width: visible ? `${((activo + 1) / PASOS.length) * 100}%` : '0%' }}
-          />
-        </div>
-
-        <ol ref={ref} className="mt-14 grid gap-6 sm:grid-cols-2 lg:mt-6 lg:grid-cols-4">
-          {PASOS.map((p, i) => {
-            const esActivo = i === activo;
-            return (
-              <li
-                key={p.numero}
-                className="h-full"
-                onMouseEnter={() => {
-                  setActivo(i);
-                  setPausado(true);
-                }}
-                onMouseLeave={() => setPausado(false)}
-              >
-                <Revelar retraso={i * 120} className="h-full">
-                  <div
-                    className={`h-full rounded-xl border p-6 transition-colors duration-500 ${
-                      esActivo ? 'border-amber-400/50 bg-white/[0.08]' : 'border-white/10 bg-white/[0.03]'
-                    }`}
-                  >
-                    <span
-                      className={`flex h-10 w-10 items-center justify-center rounded-full font-mono text-sm font-semibold transition-all duration-500 ${
-                        esActivo
-                          ? 'np-grad-piedra text-white shadow-[0_0_24px_rgba(200,169,106,0.4)]'
-                          : 'border border-white/20 text-amber-300'
-                      }`}
-                    >
-                      {p.numero}
-                    </span>
-                    <h3 className="mt-4 text-lg font-semibold text-white">{p.titulo}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-stone-300">{p.texto}</p>
-                  </div>
-                </Revelar>
-              </li>
-            );
-          })}
+        <ol className="mt-16 grid gap-10 border-t border-white/15 pt-12 sm:grid-cols-2 lg:grid-cols-4">
+          {PASOS.map((p, i) => (
+            <li key={p.numero}>
+              <Revelar retraso={i * 90}>
+                <span className="font-mono text-xs tracking-[0.2em] text-[#C2A87E]">{p.numero}</span>
+                <h3 className="font-display mt-4 text-2xl font-normal text-[#F5F4F0]">{p.titulo}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#9E9A92]">{p.texto}</p>
+              </Revelar>
+            </li>
+          ))}
         </ol>
       </div>
     </section>
@@ -1235,61 +1071,50 @@ function SeccionCotizacion({
   }
 
   return (
-    <section id="cotizar" className="bg-white py-24">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+    <section id="cotizar" className="bg-[#F7F6F3] py-24 lg:py-28">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-14 px-5 sm:px-6 lg:grid-cols-12 lg:px-8">
         <Revelar className="lg:col-span-4">
           <EncabezadoSeccion
-            tono="piedra"
+            indice="07"
             antetitulo="Presupuestos"
-            titulo="Cotizá tu placa en piedra o acero"
-            texto="Adjuntá tu plano (PDF, DXF, DWG, STEP) o mandanos el texto, la medida y el material deseado."
+            titulo="Solicitá tu cotización"
+            texto="Adjuntá tu plano o indicanos el texto, la medida y el material deseado."
           />
-          <div className="mt-8 space-y-2 border-t border-stone-200 pt-6 text-sm text-stone-600">
-            <ContactoItem icono={<IconoWhatsApp className="h-5 w-5" />} titulo="WhatsApp">
+          <div className="mt-10 divide-y divide-[#E5E2DC] border-y border-[#E5E2DC] text-sm">
+            <ContactoItem titulo="WhatsApp">
               <a
                 href={`https://wa.me/${WHATSAPP_NUMERO}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-amber-800"
+                className="text-[#111110] transition-colors hover:text-[#9A7B4F]"
               >
                 {WHATSAPP_VISIBLE}
               </a>
             </ContactoItem>
-            <ContactoItem icono={<IconoCorreo />} titulo="Correo">
-              <a href={`mailto:${CORREO}`} className="break-all transition-colors hover:text-amber-800">
+            <ContactoItem titulo="Correo">
+              <a href={`mailto:${CORREO}`} className="break-all text-[#111110] transition-colors hover:text-[#9A7B4F]">
                 {CORREO}
               </a>
             </ContactoItem>
-            <ContactoItem icono={<IconoReloj />} titulo="Horario">
-              Lunes a viernes de 08:00 a 18:00 hs
+            <ContactoItem titulo="Horario">
+              <span className="text-[#5C5A55]">Lunes a viernes · 08:00 a 18:00 hs</span>
             </ContactoItem>
           </div>
         </Revelar>
 
-        <Revelar retraso={120} className="lg:col-span-8">
-          <div className="rounded-2xl border border-stone-200 bg-stone-50 p-6 shadow-[0_30px_60px_-40px_rgba(28,25,23,0.3)] sm:p-10">
+        <Revelar retraso={100} className="lg:col-span-8">
+          <div className="border border-[#DCD8D0] bg-white p-6 sm:p-10">
             {estado === 'ok' ? (
-              <div role="status" className="np-entrada rounded-xl border border-emerald-500/60 bg-emerald-50 p-8 text-center">
-                <svg viewBox="0 0 52 52" className="mx-auto h-14 w-14 text-emerald-600" aria-hidden="true">
-                  <circle className="np-check-circulo" cx="26" cy="26" r="24" fill="none" stroke="currentColor" strokeWidth="2" />
-                  <path
-                    className="np-check-tilde"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M15 27l7 7 15-15"
-                  />
-                </svg>
-                <h3 className="mt-4 text-xl font-semibold text-emerald-900">Solicitud enviada</h3>
-                <p className="mt-2 text-sm text-emerald-800">
-                  Recibimos tu solicitud. Te respondemos a la brevedad con una cotización formal.
+              <div role="status" className="py-12 text-center">
+                <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#9A7B4F]">Confirmado</p>
+                <h3 className="font-display mt-3 text-4xl font-normal text-[#111110]">Solicitud enviada</h3>
+                <p className="mx-auto mt-3 max-w-md text-sm text-[#5C5A55]">
+                  Recibimos tu consulta. Te respondemos a la brevedad con una cotización formal.
                 </p>
                 <button
                   type="button"
                   onClick={() => setEstado('idle')}
-                  className="mt-6 text-sm font-semibold text-emerald-800 underline underline-offset-4 hover:text-emerald-950"
+                  className="mt-8 border border-[#111110] px-6 py-3 text-xs font-medium uppercase tracking-[0.14em] text-[#111110] transition-colors hover:bg-[#111110] hover:text-white"
                 >
                   Enviar otra solicitud
                 </button>
@@ -1302,194 +1127,73 @@ function SeccionCotizacion({
                 }}
                 className="space-y-6"
               >
-                {/* Campo trampa anti-spam */}
                 <div className="hidden" aria-hidden="true">
-                  <label htmlFor="f-website">No completar este campo</label>
+                  <label htmlFor="f-website">No completar</label>
                   <input type="text" id="f-website" name="website" tabIndex={-1} autoComplete="off" />
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="f-nombre" className={CLASE_ETIQUETA}>
-                      Nombre y apellido *
-                    </label>
-                    <input
-                      type="text"
-                      id="f-nombre"
-                      name="nombre"
-                      required
-                      maxLength={120}
-                      autoComplete="name"
-                      placeholder="Tu nombre completo"
-                      className={CLASE_CAMPO}
-                    />
+                    <label htmlFor="f-nombre" className={CLASE_ETIQUETA}>Nombre y apellido *</label>
+                    <input type="text" id="f-nombre" name="nombre" required maxLength={120} autoComplete="name" placeholder="Tu nombre completo" className={CLASE_CAMPO} />
                   </div>
-
                   <div>
-                    <label htmlFor="f-empresa" className={CLASE_ETIQUETA}>
-                      Empresa / Marmolería / Particular *
-                    </label>
-                    <input
-                      type="text"
-                      id="f-empresa"
-                      name="empresa"
-                      required
-                      maxLength={120}
-                      autoComplete="organization"
-                      placeholder="Razón social o particular"
-                      className={CLASE_CAMPO}
-                    />
+                    <label htmlFor="f-empresa" className={CLASE_ETIQUETA}>Empresa / Marmolería *</label>
+                    <input type="text" id="f-empresa" name="empresa" required maxLength={120} autoComplete="organization" placeholder="Razón social o particular" className={CLASE_CAMPO} />
                   </div>
-
                   <div>
-                    <label htmlFor="f-cargo" className={CLASE_ETIQUETA}>
-                      Cargo / área
-                    </label>
-                    <input
-                      type="text"
-                      id="f-cargo"
-                      name="cargo"
-                      maxLength={120}
-                      autoComplete="organization-title"
-                      placeholder="Ej: Compras, Marmolería, Ingeniería"
-                      className={CLASE_CAMPO}
-                    />
+                    <label htmlFor="f-cargo" className={CLASE_ETIQUETA}>Cargo / área</label>
+                    <input type="text" id="f-cargo" name="cargo" maxLength={120} placeholder="Compras, Ingeniería, Marmolería" className={CLASE_CAMPO} />
                   </div>
-
                   <div>
-                    <label htmlFor="f-email" className={CLASE_ETIQUETA}>
-                      Correo electrónico *
-                    </label>
-                    <input
-                      type="email"
-                      id="f-email"
-                      name="email"
-                      required
-                      maxLength={160}
-                      autoComplete="email"
-                      placeholder="nombre@empresa.com"
-                      className={CLASE_CAMPO}
-                    />
+                    <label htmlFor="f-email" className={CLASE_ETIQUETA}>Correo electrónico *</label>
+                    <input type="email" id="f-email" name="email" required maxLength={160} autoComplete="email" placeholder="nombre@empresa.com" className={CLASE_CAMPO} />
                   </div>
-
                   <div>
-                    <label htmlFor="f-telefono" className={CLASE_ETIQUETA}>
-                      Teléfono / WhatsApp *
-                    </label>
-                    <input
-                      type="tel"
-                      id="f-telefono"
-                      name="telefono"
-                      required
-                      maxLength={60}
-                      autoComplete="tel"
-                      placeholder="+54 9 ..."
-                      className={CLASE_CAMPO}
-                    />
+                    <label htmlFor="f-telefono" className={CLASE_ETIQUETA}>Teléfono / WhatsApp *</label>
+                    <input type="tel" id="f-telefono" name="telefono" required maxLength={60} autoComplete="tel" placeholder="+54 9 ..." className={CLASE_CAMPO} />
                   </div>
-
                   <div>
-                    <label htmlFor="f-ubicacion" className={CLASE_ETIQUETA}>
-                      Localidad / provincia *
-                    </label>
-                    <input
-                      type="text"
-                      id="f-ubicacion"
-                      name="ubicacion"
-                      required
-                      maxLength={120}
-                      defaultValue="Argentina"
-                      className={CLASE_CAMPO}
-                    />
+                    <label htmlFor="f-ubicacion" className={CLASE_ETIQUETA}>Localidad / provincia *</label>
+                    <input type="text" id="f-ubicacion" name="ubicacion" required maxLength={120} defaultValue="Argentina" className={CLASE_CAMPO} />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
                   <div>
-                    <label htmlFor="f-servicio" className={CLASE_ETIQUETA}>
-                      Servicio *
-                    </label>
-                    <select
-                      id="f-servicio"
-                      name="servicio"
-                      required
-                      value={servicio}
-                      onChange={(e) => setServicio(e.target.value)}
-                      className={CLASE_CAMPO}
-                    >
+                    <label htmlFor="f-servicio" className={CLASE_ETIQUETA}>Servicio *</label>
+                    <select id="f-servicio" name="servicio" required value={servicio} onChange={(e) => setServicio(e.target.value)} className={CLASE_CAMPO}>
                       <option value="Grabado y mecanizado CNC en piedra">Mármoles y granitos (CNC)</option>
-                      <option value="Industria funeraria (piedra y acero)">Industria funeraria (piedra y acero)</option>
-                      <option value="Grabado láser en acero inoxidable">Grabado láser en acero inoxidable</option>
+                      <option value="Industria funeraria (piedra y acero)">Industria funeraria</option>
+                      <option value="Grabado láser en acero inoxidable">Grabado láser en acero</option>
                       <option value="Frentes de tablero">Frentes de tablero</option>
-                      <option value="Fabricación integral (corte, plegado, torneado, pintura)">
-                        Fabricación integral
-                      </option>
+                      <option value="Fabricación integral (corte, plegado, torneado, pintura)">Fabricación integral</option>
                       <option value="Otro">Otro</option>
                     </select>
                   </div>
-
                   <div>
-                    <label htmlFor="f-material" className={CLASE_ETIQUETA}>
-                      Material y medida
-                    </label>
-                    <input
-                      type="text"
-                      id="f-material"
-                      name="material"
-                      maxLength={160}
-                      value={material}
-                      onChange={(e) => setMaterial(e.target.value)}
-                      placeholder="Ej: Negro Brasil 30×40 o AISI 304"
-                      className={CLASE_CAMPO}
-                    />
+                    <label htmlFor="f-material" className={CLASE_ETIQUETA}>Material y medida</label>
+                    <input type="text" id="f-material" name="material" maxLength={160} value={material} onChange={(e) => setMaterial(e.target.value)} placeholder="Negro Brasil 30×40 / AISI 304" className={CLASE_CAMPO} />
                   </div>
-
                   <div>
-                    <label htmlFor="f-cantidad" className={CLASE_ETIQUETA}>
-                      Cantidad estimada
-                    </label>
-                    <input
-                      type="text"
-                      id="f-cantidad"
-                      name="cantidad"
-                      maxLength={160}
-                      placeholder="Ej: 1 placa / 50 piezas"
-                      className={CLASE_CAMPO}
-                    />
+                    <label htmlFor="f-cantidad" className={CLASE_ETIQUETA}>Cantidad estimada</label>
+                    <input type="text" id="f-cantidad" name="cantidad" maxLength={160} placeholder="1 placa / 50 piezas" className={CLASE_CAMPO} />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="f-plazo" className={CLASE_ETIQUETA}>
-                    Plazo deseado de entrega
-                  </label>
-                  <input
-                    type="text"
-                    id="f-plazo"
-                    name="plazo"
-                    maxLength={160}
-                    placeholder="Ej: Urgente / 1 semana / sin apuro"
-                    className={CLASE_CAMPO}
-                  />
+                  <label htmlFor="f-plazo" className={CLASE_ETIQUETA}>Plazo deseado</label>
+                  <input type="text" id="f-plazo" name="plazo" maxLength={160} placeholder="Urgente / 1 semana / sin apuro" className={CLASE_CAMPO} />
                 </div>
 
                 <div>
-                  <span className={CLASE_ETIQUETA}>Plano, esquema o foto (PDF, DXF, DWG, STEP, JPG, PNG)</span>
+                  <span className={CLASE_ETIQUETA}>Plano o referencia (PDF, DXF, DWG, STEP, JPG, PNG)</span>
                   <div
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      if (!arrastrando) setArrastrando(true);
-                    }}
-                    onDragLeave={(e) => {
-                      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setArrastrando(false);
-                    }}
+                    onDragOver={(e) => { e.preventDefault(); if (!arrastrando) setArrastrando(true); }}
+                    onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setArrastrando(false); }}
                     onDrop={alSoltar}
-                    className={`group rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
-                      arrastrando
-                        ? 'border-amber-700 bg-amber-50'
-                        : excedeLimite
-                          ? 'border-red-300 bg-white'
-                          : 'border-stone-300 bg-white hover:border-amber-700'
+                    className={`border border-dashed p-6 text-center transition-colors ${
+                      arrastrando ? 'border-[#9A7B4F] bg-[#FAF9F6]' : excedeLimite ? 'border-red-500 bg-white' : 'border-[#C8C3B8] bg-[#FAF9F6] hover:border-[#111110]'
                     }`}
                   >
                     <input
@@ -1499,74 +1203,38 @@ function SeccionCotizacion({
                       name="archivos"
                       multiple
                       accept=".pdf,.dxf,.dwg,.step,.stp,.png,.jpg,.jpeg"
-                      onChange={(e) => {
-                        setArchivos(e.target.files);
-                        setAvisoArchivos('');
-                      }}
+                      onChange={(e) => { setArchivos(e.target.files); setAvisoArchivos(''); }}
                       className="hidden"
                     />
-                    <svg
-                      className={`mx-auto h-8 w-8 text-amber-800 transition-transform duration-300 ${
-                        arrastrando ? '-translate-y-1' : 'group-hover:-translate-y-1'
-                      }`}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="1.5"
-                        d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
-                      />
-                    </svg>
-                    <p className="mt-3 text-sm">
-                      <label
-                        htmlFor="file-upload"
-                        className="cursor-pointer font-semibold text-amber-800 hover:text-amber-900"
-                      >
+                    <p className="text-sm text-[#5C5A55]">
+                      <label htmlFor="file-upload" className="cursor-pointer font-medium text-[#111110] underline underline-offset-4 hover:text-[#9A7B4F]">
                         Seleccionar archivos
-                      </label>
-                      <span className="text-stone-500"> o arrastralos acá</span>
+                      </label>{' '}
+                      o arrastrarlos acá
                     </p>
-                    <span className={`mt-2 block text-sm ${excedeLimite ? 'text-red-600' : 'text-stone-500'}`}>
+                    <span className={`mt-2 block text-xs ${excedeLimite ? 'text-red-600' : 'text-[#7A7770]'}`}>
                       {listaArchivos.length > 0
-                        ? `${listaArchivos.length} archivo(s) seleccionado(s) · ${formatearPeso(pesoArchivos)}${
-                            excedeLimite ? ` — supera el máximo de ${LIMITE_MB} MB` : ''
-                          }`
-                        : 'Planos 2D, modelos 3D o fotos con medidas'}
+                        ? `${listaArchivos.length} archivo(s) · ${formatearPeso(pesoArchivos)}${excedeLimite ? ` — supera ${LIMITE_MB} MB` : ''}`
+                        : `Máximo ${LIMITE_MB} MB en total.`}
                     </span>
                     {listaArchivos.length > 0 && (
                       <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                         {listaArchivos.map((a, i) => (
-                          <span
-                            key={`${a.name}-${i}`}
-                            className="max-w-[14rem] truncate rounded-full bg-stone-100 px-3 py-1 text-xs text-stone-700"
-                          >
+                          <span key={`${a.name}-${i}`} className="max-w-[14rem] truncate border border-[#DCD8D0] bg-white px-2.5 py-1 font-mono text-[10px] text-[#5C5A55]">
                             {a.name}
                           </span>
                         ))}
-                        <button
-                          type="button"
-                          onClick={quitarArchivos}
-                          className="text-xs font-medium text-stone-500 underline underline-offset-2 hover:text-red-600"
-                        >
+                        <button type="button" onClick={quitarArchivos} className="text-[11px] font-medium text-[#111110] underline">
                           Quitar
                         </button>
                       </div>
                     )}
-                    {avisoArchivos && <span className="mt-2 block text-xs text-amber-700">{avisoArchivos}</span>}
-                    <span className="mt-2 block text-xs text-stone-400">
-                      Máximo {LIMITE_MB} MB en total. Archivos más pesados: envialos a {CORREO}
-                    </span>
+                    {avisoArchivos && <span className="mt-2 block text-xs text-[#9A7B4F]">{avisoArchivos}</span>}
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="f-mensaje" className={CLASE_ETIQUETA}>
-                    Mensaje, texto a grabar o especificaciones
-                  </label>
+                  <label htmlFor="f-mensaje" className={CLASE_ETIQUETA}>Especificaciones o texto a grabar</label>
                   <textarea
                     id="f-mensaje"
                     name="mensaje"
@@ -1574,38 +1242,28 @@ function SeccionCotizacion({
                     maxLength={5000}
                     value={mensaje}
                     onChange={(e) => setMensaje(e.target.value)}
-                    placeholder="Detallá el texto a grabar, color de relleno, medidas o requisitos técnicos..."
+                    placeholder="Detallá texto, color de relleno, medidas o requerimientos técnicos..."
                     className={CLASE_CAMPO}
                   />
                 </div>
 
                 {estado === 'error' && errorEnvio && (
-                  <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+                  <div role="alert" className="border border-red-300 bg-red-50 p-4 text-sm text-red-900">
                     {errorEnvio}
-                    <span className="mt-2 block text-red-700">
-                      Si el problema sigue, escribinos por WhatsApp o a {CORREO}.
-                    </span>
                   </div>
                 )}
 
-                <div className="flex flex-col items-center justify-between gap-4 border-t border-stone-200 pt-6 sm:flex-row">
-                  <span className="text-xs text-stone-500">Respondemos con una cotización formal.</span>
+                <div className="flex flex-col items-center justify-between gap-4 border-t border-[#E5E2DC] pt-6 sm:flex-row">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7A7770]">
+                    Respuesta con cotización formal
+                  </span>
                   <button
                     type="submit"
                     disabled={estado === 'enviando'}
-                    className="np-btn-piedra group inline-flex w-full items-center justify-center gap-2 rounded-lg px-8 py-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                    className="group inline-flex w-full items-center justify-center gap-3 border border-[#111110] bg-[#111110] px-8 py-4 text-[12px] font-medium uppercase tracking-[0.14em] text-[#F7F6F3] transition-colors hover:bg-transparent hover:text-[#111110] disabled:opacity-50 sm:w-auto"
                   >
-                    {estado === 'enviando' ? (
-                      <>
-                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                        Enviando...
-                      </>
-                    ) : (
-                      <>
-                        Enviar solicitud de cotización
-                        <Flecha />
-                      </>
-                    )}
+                    {estado === 'enviando' ? 'Enviando...' : 'Enviar solicitud'}
+                    {estado !== 'enviando' && <Flecha />}
                   </button>
                 </div>
               </form>
@@ -1621,49 +1279,39 @@ function SeccionCotizacion({
 
 function PiePagina() {
   return (
-    <footer className="mt-auto bg-[#0c0a09] text-sm text-stone-400">
-      <div aria-hidden="true" className="np-grad-piedra h-px w-full" />
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-4 lg:px-8">
+    <footer className="mt-auto bg-[#0E0E0D] text-sm text-[#8E8A82]">
+      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-6 md:grid-cols-4 lg:px-8">
         <div>
           <Logo claro />
-          <p className="mt-4 leading-relaxed">
+          <p className="mt-5 text-xs leading-relaxed">
             Marmolería CNC en bajo relieve y grabado láser fibra MOPA en acero y metales.
           </p>
-          <p className="mt-4">
-            CUIT <span className="text-stone-200">30-71924978-3</span>
-          </p>
+          <p className="mt-4 font-mono text-[11px] text-[#C2A87E]">CUIT 30-71924978-3</p>
         </div>
 
         <div>
-          <h3 className="font-semibold text-white">Taller</h3>
-          <p className="mt-3">Pilar, Buenos Aires, Argentina</p>
-          <p className="mt-1">Lunes a viernes de 08:00 a 18:00 hs</p>
+          <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#F5F4F0]">Taller</h3>
+          <p className="mt-4 text-xs">Pilar, Buenos Aires, Argentina</p>
+          <p className="mt-1.5 text-xs">Lunes a viernes · 08:00 a 18:00 hs</p>
         </div>
 
         <div>
-          <h3 className="font-semibold text-white">Contacto</h3>
-          <p className="mt-3">
-            WhatsApp:{' '}
-            <a
-              href={`https://wa.me/${WHATSAPP_NUMERO}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-stone-200 transition-colors hover:text-amber-300"
-            >
+          <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#F5F4F0]">Contacto</h3>
+          <p className="mt-4 text-xs">
+            <a href={`https://wa.me/${WHATSAPP_NUMERO}`} target="_blank" rel="noopener noreferrer" className="text-[#F5F4F0] transition-colors hover:text-[#C2A87E]">
               {WHATSAPP_VISIBLE}
             </a>
           </p>
-          <p className="mt-1 break-all">
-            Correo:{' '}
-            <a href={`mailto:${CORREO}`} className="text-stone-200 transition-colors hover:text-amber-300">
+          <p className="mt-1.5 break-all text-xs">
+            <a href={`mailto:${CORREO}`} className="text-[#F5F4F0] transition-colors hover:text-[#C2A87E]">
               {CORREO}
             </a>
           </p>
         </div>
 
         <div>
-          <h3 className="font-semibold text-white">Industrias</h3>
-          <ul className="mt-3 space-y-1">
+          <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#F5F4F0]">Sectores</h3>
+          <ul className="mt-4 space-y-1.5 text-xs">
             {INDUSTRIAS.map((ind) => (
               <li key={ind.titulo}>{ind.titulo}</li>
             ))}
@@ -1672,38 +1320,38 @@ function PiePagina() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-stone-500 sm:flex-row sm:justify-between sm:px-6 lg:px-8">
-          <p>
-            © <AnioActual /> NP Solutions. Todos los derechos reservados.
-          </p>
-          <p>Pilar · Buenos Aires · República Argentina</p>
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 font-mono text-[10px] uppercase tracking-[0.16em] text-[#6E6B64] sm:flex-row sm:justify-between sm:px-6 lg:px-8">
+          <p>© <AnioActual /> NP Solutions</p>
+          <p>Pilar · Buenos Aires · Argentina</p>
         </div>
       </div>
     </footer>
   );
 }
 
-/* ───────────────────────── COMPONENTES ───────────────────────── */
+/* ───────────────────────── COMPONENTES AUXILIARES ───────────────────────── */
 
 function Logo({ claro = false }: { claro?: boolean }) {
   return (
-    <a href="#" className="group flex items-center gap-3">
-      <span className={`flex h-10 items-center ${claro ? 'rounded-lg bg-white px-2 py-1.5' : ''}`}>
+    <a href="#" className="group flex items-center gap-3.5">
+      <span className={`flex h-9 items-center ${claro ? 'border border-white/15 px-2' : ''}`}>
         <Foto
           src={LOGO}
           alt=""
-          className="h-full w-auto transition-transform duration-300 group-hover:scale-105"
-          respaldo={<span className="np-logo-np text-[1.75rem] font-black leading-none tracking-tighter">NP</span>}
+          className="h-full w-auto"
+          respaldo={
+            <span className={`font-display text-2xl font-semibold leading-none tracking-tight ${claro ? 'text-[#F5F4F0]' : 'text-[#111110]'}`}>
+              NP
+            </span>
+          }
         />
       </span>
       <span className="leading-tight">
-        <span
-          className={`block text-[15px] uppercase tracking-[0.14em] ${claro ? 'text-white' : 'text-stone-800'}`}
-        >
-          <span className="font-bold">NP</span> Solutions
+        <span className={`block text-[12px] font-semibold uppercase tracking-[0.2em] ${claro ? 'text-[#F5F4F0]' : 'text-[#111110]'}`}>
+          NP Solutions
         </span>
-        <span className={`block text-xs ${claro ? 'text-stone-400' : 'text-stone-500'}`}>
-          Mármol · Granito · Acero
+        <span className={`block font-mono text-[9px] uppercase tracking-[0.2em] ${claro ? 'text-[#8E8A82]' : 'text-[#6E6B64]'}`}>
+          Piedra · Acero
         </span>
       </span>
     </a>
@@ -1711,89 +1359,50 @@ function Logo({ claro = false }: { claro?: boolean }) {
 }
 
 function EncabezadoSeccion({
+  indice,
   antetitulo,
   titulo,
   texto,
   oscuro = false,
-  tono = 'piedra',
 }: {
+  indice: string;
   antetitulo: string;
   titulo: string;
   texto?: string;
   oscuro?: boolean;
-  tono?: 'piedra' | 'acero';
 }) {
-  const esPiedra = tono === 'piedra';
   return (
-    <div className="max-w-3xl">
-      <p
-        className={`flex items-center gap-3 text-sm font-semibold ${
-          oscuro ? (esPiedra ? 'text-amber-300' : 'text-cyan-300') : esPiedra ? 'text-amber-800' : 'text-blue-700'
-        }`}
-      >
-        <span className={`${esPiedra ? 'np-grad-piedra' : 'np-grad'} np-kicker h-0.5 w-8 rounded-full`} />
-        {antetitulo}
+    <div className="max-w-2xl">
+      <p className={`flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] ${oscuro ? 'text-[#C2A87E]' : 'text-[#9A7B4F]'}`}>
+        <span>{indice}</span>
+        <span className="h-px w-6 bg-current" />
+        <span>{antetitulo}</span>
       </p>
-      <h2
-        className={`mt-4 font-serif text-3xl font-semibold tracking-tight sm:text-4xl ${
-          oscuro ? 'text-white' : 'text-stone-900'
-        }`}
-      >
+      <h2 className={`font-display mt-5 text-4xl font-normal leading-[1.08] tracking-[-0.01em] sm:text-5xl ${oscuro ? 'text-[#F5F4F0]' : 'text-[#111110]'}`}>
         {titulo}
       </h2>
       {texto && (
-        <p className={`mt-4 text-lg leading-relaxed ${oscuro ? 'text-stone-300' : 'text-stone-600'}`}>{texto}</p>
+        <p className={`mt-5 text-[15px] leading-[1.7] ${oscuro ? 'text-[#9E9A92]' : 'text-[#5C5A55]'}`}>
+          {texto}
+        </p>
       )}
     </div>
   );
 }
 
-function ContactoItem({ icono, titulo, children }: { icono: ReactNode; titulo: string; children: ReactNode }) {
+function ContactoItem({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <div className="group -mx-3 flex items-start gap-4 rounded-xl border border-transparent p-3 transition-colors hover:border-stone-200 hover:bg-stone-50">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-stone-200/70 text-stone-800 transition-colors group-hover:bg-stone-900 group-hover:text-amber-200">
-        {icono}
-      </span>
-      <div>
-        <span className="block font-medium text-stone-900">{titulo}</span>
-        {children}
-      </div>
+    <div className="flex flex-col gap-1 py-4">
+      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7A7770]">{titulo}</span>
+      {children}
     </div>
   );
 }
 
 function Flecha() {
   return (
-    <svg
-      className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      aria-hidden="true"
-    >
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 12h14m-6-6 6 6-6 6" />
-    </svg>
-  );
-}
-
-function IconoCorreo() {
-  return (
-    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.5"
-        d="M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Zm0 1 8 6 8-6"
-      />
-    </svg>
-  );
-}
-
-function IconoReloj() {
-  return (
-    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" strokeWidth="1.5" />
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 7v5l3 2" />
+    <svg className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M5 12h14m-6-6 6 6-6 6" />
     </svg>
   );
 }
@@ -1813,10 +1422,7 @@ function useEnPantalla<T extends Element>() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (
-      typeof IntersectionObserver === 'undefined' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
+    if (typeof IntersectionObserver === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setVisible(true);
       return;
     }
@@ -1827,7 +1433,7 @@ function useEnPantalla<T extends Element>() {
           observador.disconnect();
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
     );
     observador.observe(el);
     return () => observador.disconnect();
@@ -1839,11 +1445,7 @@ function useEnPantalla<T extends Element>() {
 function Revelar({ children, retraso = 0, className = '' }: { children: ReactNode; retraso?: number; className?: string }) {
   const [ref, visible] = useEnPantalla<HTMLDivElement>();
   return (
-    <div
-      ref={ref}
-      className={`np-revelar ${visible ? 'np-visible' : ''} ${className}`}
-      style={{ transitionDelay: `${retraso}ms` }}
-    >
+    <div ref={ref} className={`np-revelar ${visible ? 'np-visible' : ''} ${className}`} style={{ transitionDelay: `${retraso}ms` }}>
       {children}
     </div>
   );
@@ -1857,7 +1459,7 @@ function Contador({ hasta, desde = 0, decimales = 0 }: { hasta: number; desde?: 
     if (!visible || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let frame = 0;
     const inicio = performance.now();
-    const duracion = 1600;
+    const duracion = 1400;
     const avanzar = (ahora: number) => {
       const p = Math.max(0, Math.min(1, (ahora - inicio) / duracion));
       const suavizado = 1 - Math.pow(1 - p, 3);
@@ -1871,31 +1473,17 @@ function Contador({ hasta, desde = 0, decimales = 0 }: { hasta: number; desde?: 
   return <span ref={ref}>{valor.toFixed(decimales).replace('.', ',')}</span>;
 }
 
-function Foto({
-  src,
-  alt,
-  className,
-  respaldo,
-}: {
-  src: string;
-  alt: string;
-  className?: string;
-  respaldo: ReactNode;
-}) {
+function Foto({ src, alt, className, respaldo }: { src: string; alt: string; className?: string; respaldo: ReactNode }) {
   const [fallo, setFallo] = useState(false);
   const ref = useRef<HTMLImageElement>(null);
 
-  useEffect(() => {
-    setFallo(false);
-  }, [src]);
-
+  useEffect(() => { setFallo(false); }, [src]);
   useEffect(() => {
     const img = ref.current;
     if (img && img.complete && img.naturalWidth === 0) setFallo(true);
   }, [src]);
 
   if (!src || fallo) return <>{respaldo}</>;
-
   return <img ref={ref} src={src} alt={alt} onError={() => setFallo(true)} className={className} />;
 }
 
@@ -1906,68 +1494,38 @@ function VideoFondo({ src, className, respaldo }: { src: string; className?: str
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
-    if (video.error) {
-      setFallo(true);
-      return;
-    }
+    if (video.error) { setFallo(true); return; }
     video.muted = true;
     video.play().catch(() => {});
   }, [src]);
 
   if (!src || fallo) return <>{respaldo}</>;
-
-  return (
-    <video
-      ref={ref}
-      src={src}
-      autoPlay
-      muted
-      loop
-      playsInline
-      preload="metadata"
-      aria-hidden="true"
-      onError={() => setFallo(true)}
-      className={className}
-    />
-  );
+  return <video ref={ref} src={src} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" onError={() => setFallo(true)} className={className} />;
 }
 
 const FONDO_INOX: CSSProperties = {
   backgroundImage:
-    'repeating-linear-gradient(90deg, rgba(255,255,255,0.12) 0px, rgba(255,255,255,0.12) 1px, rgba(0,0,0,0.04) 1px, rgba(0,0,0,0.04) 3px), linear-gradient(160deg, #e4e4e7 0%, #a1a1aa 40%, #d4d4d8 65%, #a1a1aa 100%)',
+    'repeating-linear-gradient(90deg, rgba(255,255,255,0.09) 0px, rgba(255,255,255,0.09) 1px, rgba(0,0,0,0.03) 1px, rgba(0,0,0,0.03) 3px), linear-gradient(160deg, #e4e4e2 0%, #adaca8 45%, #d6d5d1 100%)',
 };
-
 const FONDO_ANODIZADO: CSSProperties = {
-  backgroundImage: 'linear-gradient(150deg, #3f3f46 0%, #18181b 55%, #27272a 100%)',
+  backgroundImage: 'linear-gradient(150deg, #272725 0%, #141413 55%, #1e1e1c 100%)',
 };
-
 const FONDO_GRANITO: CSSProperties = {
-  backgroundColor: '#1c1917',
+  backgroundColor: '#161513',
   backgroundImage:
-    'radial-gradient(rgba(255,255,255,0.22) 0.8px, transparent 1.3px), radial-gradient(rgba(214,211,209,0.14) 1px, transparent 1.7px), radial-gradient(rgba(120,113,108,0.4) 1.5px, transparent 2.6px), linear-gradient(150deg, #292524, #0c0a09)',
-  backgroundSize: '9px 9px, 17px 17px, 23px 23px, 100% 100%',
-  backgroundPosition: '0 0, 4px 7px, 11px 3px, 0 0',
+    'radial-gradient(rgba(255,255,255,0.18) 0.8px, transparent 1.3px), radial-gradient(rgba(194,168,126,0.1) 1px, transparent 1.7px), linear-gradient(150deg, #23211e, #0e0d0c)',
+  backgroundSize: '10px 10px, 19px 19px, 100% 100%',
 };
-
 const FONDO_CARRARA: CSSProperties = {
-  backgroundColor: '#f5f5f4',
+  backgroundColor: '#f5f4f0',
   backgroundImage:
-    'linear-gradient(125deg, transparent 22%, rgba(120,113,108,0.18) 25%, transparent 28%), linear-gradient(142deg, transparent 54%, rgba(87,83,78,0.14) 57%, transparent 60%), linear-gradient(160deg, #fafaf9 0%, #e7e5e4 55%, #f5f5f4 100%)',
+    'linear-gradient(125deg, transparent 22%, rgba(120,116,108,0.16) 25%, transparent 28%), linear-gradient(142deg, transparent 54%, rgba(92,90,85,0.12) 57%, transparent 60%), linear-gradient(160deg, #faf9f6 0%, #e7e5de 100%)',
 };
-
 const FONDO_GRIS_MARA: CSSProperties = {
-  backgroundColor: '#57534e',
+  backgroundColor: '#5c5954',
   backgroundImage:
-    'radial-gradient(rgba(255,255,255,0.32) 0.9px, transparent 1.4px), radial-gradient(rgba(28,25,23,0.36) 1.1px, transparent 1.8px), radial-gradient(rgba(168,162,158,0.35) 1px, transparent 2px), linear-gradient(150deg, #78716c, #44403c)',
-  backgroundSize: '8px 8px, 14px 14px, 19px 19px, 100% 100%',
-  backgroundPosition: '0 0, 3px 5px, 9px 2px, 0 0',
-};
-
-const TEXTO_COLOR: CSSProperties = {
-  backgroundImage: 'linear-gradient(90deg, #b8860b, #9333ea, #2563eb, #0e7490, #b8860b)',
-  WebkitBackgroundClip: 'text',
-  backgroundClip: 'text',
-  color: 'transparent',
+    'radial-gradient(rgba(255,255,255,0.28) 0.9px, transparent 1.4px), radial-gradient(rgba(20,19,17,0.34) 1.1px, transparent 1.8px), linear-gradient(150deg, #75726b, #45433f)',
+  backgroundSize: '8px 8px, 15px 15px, 100% 100%',
 };
 
 const GRABADOS: Array<{
@@ -1977,70 +1535,50 @@ const GRABADOS: Array<{
   texto: string;
   detalle: string;
   fondo: CSSProperties;
-  claseTexto?: string;
-  estiloTexto?: CSSProperties;
+  claseTexto: string;
   claseDetalle: string;
 }> = [
   {
     modo: 'cnc',
-    etiqueta: 'HUSILLO CNC · FRESA DIAMANTADA',
-    material: 'GRANITO NEGRO BRASIL',
+    etiqueta: 'CNC · FRESA DIAMANTADA',
+    material: 'NEGRO BRASIL',
     texto: 'In memoriam',
     detalle: '1948 — 2026 · BAJO RELIEVE EPOXI',
     fondo: FONDO_GRANITO,
-    claseTexto: 'font-serif italic text-stone-100',
-    claseDetalle: 'text-amber-300',
+    claseTexto: 'font-display italic text-[#F5F4F0]',
+    claseDetalle: 'text-[#C2A87E]',
   },
   {
     modo: 'cnc',
-    etiqueta: 'HUSILLO CNC · FRESA DIAMANTADA',
+    etiqueta: 'CNC · FRESA DIAMANTADA',
     material: 'MÁRMOL CARRARA',
     texto: 'NP SOLUTIONS',
     detalle: '30 × 40 CM · BAJO RELIEVE LISO',
     fondo: FONDO_CARRARA,
-    claseTexto: 'font-serif tracking-[0.2em] text-stone-800',
-    claseDetalle: 'text-stone-600',
+    claseTexto: 'font-display tracking-[0.14em] text-[#111110]',
+    claseDetalle: 'text-[#5C5A55]',
   },
   {
     modo: 'laser',
     etiqueta: 'LÁSER FIBRA MOPA',
-    material: 'ACERO INOXIDABLE',
+    material: 'AISI 304',
     texto: 'AISI 304',
     detalle: 'S/N 0417-26 · RECOCIDO NEGRO',
     fondo: FONDO_INOX,
-    claseTexto: 'font-mono text-slate-900',
-    claseDetalle: 'text-slate-700',
+    claseTexto: 'font-mono text-[#111110]',
+    claseDetalle: 'text-[#3F3E3A]',
   },
   {
     modo: 'cnc',
-    etiqueta: 'HUSILLO CNC · FRESA DIAMANTADA',
-    material: 'GRANITO GRIS MARA',
+    etiqueta: 'CNC · FRESA DIAMANTADA',
+    material: 'GRIS MARA',
     texto: 'SECTOR NORTE',
     detalle: '40 × 60 CM · SEÑALÉTICA EXTERIOR',
     fondo: FONDO_GRIS_MARA,
-    claseTexto: 'font-mono text-stone-50',
-    claseDetalle: 'text-stone-200',
-  },
-  {
-    modo: 'laser',
-    etiqueta: 'LÁSER FIBRA MOPA',
-    material: 'COLOR SOBRE INOX',
-    texto: 'GRABADO COLOR',
-    detalle: 'OXIDACIÓN CONTROLADA',
-    fondo: FONDO_INOX,
-    claseTexto: 'font-mono',
-    estiloTexto: TEXTO_COLOR,
-    claseDetalle: 'text-slate-700',
+    claseTexto: 'font-mono text-[#F5F4F0]',
+    claseDetalle: 'text-[#E5E2DC]',
   },
 ];
-
-const CHISPAS: CSSProperties[] = [
-  ['-18px', '-14px', '0ms'],
-  ['14px', '-18px', '120ms'],
-  ['-10px', '16px', '240ms'],
-  ['20px', '8px', '360ms'],
-  ['4px', '-22px', '180ms'],
-].map(([cx, cy, retraso]) => ({ '--cx': cx, '--cy': cy, animationDelay: retraso }) as CSSProperties);
 
 const POLVO_PIEDRA: CSSProperties[] = [
   ['-14px', '-10px', '0ms'],
@@ -2048,10 +1586,8 @@ const POLVO_PIEDRA: CSSProperties[] = [
   ['-16px', '6px', '260ms'],
   ['16px', '8px', '340ms'],
   ['0px', '14px', '200ms'],
-  ['8px', '-18px', '90ms'],
 ].map(([cx, cy, retraso]) => ({ '--cx': cx, '--cy': cy, animationDelay: retraso }) as CSSProperties);
 
-// Simulación de portada: HUSILLO CNC CON FRESA DIAMANTADA en piedra / LÁSER CELESTE en acero.
 function GrabadoDemo() {
   const [paso, setPaso] = useState(0);
   const indice = paso % GRABADOS.length;
@@ -2064,14 +1600,6 @@ function GrabadoDemo() {
     return () => window.clearTimeout(t);
   }, [paso]);
 
-  function elegir(j: number) {
-    setPaso((p) => {
-      const total = GRABADOS.length;
-      const delta = (j - (p % total) + total) % total;
-      return p + (delta === 0 ? total : delta);
-    });
-  }
-
   return (
     <div className="relative h-full w-full select-none overflow-hidden">
       {GRABADOS.map((s, i) => (
@@ -2082,27 +1610,17 @@ function GrabadoDemo() {
           style={{ ...s.fondo, opacity: i === indice ? 1 : 0 }}
         />
       ))}
-      <div aria-hidden="true" className="np-reflejo" />
 
-      <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between bg-stone-950/75 px-4 py-2.5 font-mono text-[10px] tracking-[0.18em] backdrop-blur-sm">
-        <span className={`flex items-center gap-2 ${esCNC ? 'text-amber-300' : 'text-cyan-200'}`}>
-          <span className={`np-parpadeo h-1.5 w-1.5 rounded-full ${esCNC ? 'bg-amber-400' : 'bg-cyan-400'}`} />
-          {g.etiqueta}
-        </span>
-        <span className="hidden text-stone-300 sm:inline">{g.material}</span>
+      <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between bg-[#0E0E0D]/80 px-4 py-2.5 font-mono text-[10px] tracking-[0.18em] text-[#C2A87E] backdrop-blur-sm">
+        <span>{g.etiqueta}</span>
+        <span className="text-[#D4D0C8]">{g.material}</span>
       </div>
 
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
         <div key={`t${paso}`} className="relative">
-          <span
-            className={`np-grabado block whitespace-nowrap text-2xl font-bold tracking-[0.14em] sm:text-4xl ${
-              g.claseTexto ?? ''
-            }`}
-            style={g.estiloTexto}
-          >
+          <span className={`np-grabado block whitespace-nowrap text-3xl font-medium sm:text-5xl ${g.claseTexto}`}>
             {g.texto}
           </span>
-
           <span className="np-cabezal" aria-hidden="true">
             {esCNC ? (
               <>
@@ -2112,7 +1630,6 @@ function GrabadoDemo() {
                   <span className="np-husillo-porta" />
                   <span className="np-fresa-diamante" />
                 </span>
-                <span className="np-punto-cnc" />
                 {POLVO_PIEDRA.map((estilo, i) => (
                   <span key={i} className="np-polvo" style={estilo} />
                 ))}
@@ -2121,131 +1638,96 @@ function GrabadoDemo() {
               <>
                 <span className="np-haz" />
                 <span className="np-punto" />
-                {CHISPAS.map((estilo, i) => (
-                  <span key={i} className="np-chispa" style={estilo} />
-                ))}
               </>
             )}
           </span>
         </div>
-
-        <span key={`d${paso}`} className={`np-detalle font-mono text-[11px] tracking-[0.26em] ${g.claseDetalle}`}>
+        <span key={`d${paso}`} className={`np-detalle font-mono text-[10px] tracking-[0.26em] ${g.claseDetalle}`}>
           {g.detalle}
         </span>
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 z-10 bg-stone-950/75 px-4 pb-3 pt-2.5 backdrop-blur-sm">
-        <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.2em]">
-          <span key={`e${paso}`} className={`relative ${esCNC ? 'text-amber-200' : 'text-cyan-200'}`}>
-            <span className="np-estado-a">{esCNC ? 'MECANIZANDO…' : 'GRABANDO…'}</span>
-            <span className="np-estado-b absolute left-0 top-0 whitespace-nowrap text-emerald-300">✓ LISTO</span>
-          </span>
-          <div className="flex items-center">
+      <div className="absolute inset-x-0 bottom-0 z-10 bg-[#0E0E0D]/80 px-4 pb-3 pt-2.5 backdrop-blur-sm">
+        <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.18em] text-[#D4D0C8]">
+          <span>{esCNC ? 'MECANIZANDO' : 'MARCANDO'}</span>
+          <div className="flex items-center gap-1.5">
             {GRABADOS.map((s, i) => (
               <button
                 key={`${s.material}-${i}`}
                 type="button"
-                onClick={() => elegir(i)}
-                aria-label={`Ver simulación en ${s.material.toLowerCase()}`}
-                className="p-1.5"
+                onClick={() => setPaso(i)}
+                aria-label={`Ver ${s.material}`}
+                className="p-1"
               >
-                <span
-                  className={`block h-1.5 rounded-full transition-all duration-300 ${
-                    i === indice ? (s.modo === 'cnc' ? 'w-6 bg-amber-400' : 'w-6 bg-cyan-400') : 'w-1.5 bg-white/30'
-                  }`}
-                />
+                <span className={`block h-1 transition-all duration-300 ${i === indice ? 'w-6 bg-[#C2A87E]' : 'w-2 bg-white/25'}`} />
               </button>
             ))}
           </div>
         </div>
-        <div className="mt-1.5 h-0.5 overflow-hidden rounded-full bg-white/10">
-          <div
-            key={`p${paso}`}
-            className={`np-progreso h-full ${esCNC ? 'np-progreso-piedra' : ''}`}
-            style={{ animationDuration: `${DURACION_CICLO}ms` }}
-          />
+        <div className="mt-1.5 h-px overflow-hidden bg-white/10">
+          <div key={`p${paso}`} className="np-progreso h-full bg-[#C2A87E]" style={{ animationDuration: `${DURACION_CICLO}ms` }} />
         </div>
       </div>
     </div>
   );
 }
 
-// Muestras gráficas del resultado sobre cada material.
 function Muestra({ tipo, medida }: { tipo: TipoMuestra; medida?: string }) {
   const base = 'relative flex h-full w-full flex-col items-center justify-center gap-3 overflow-hidden p-6 text-center';
-  const reflejo = <span aria-hidden="true" className="np-reflejo" />;
-
   if (tipo === 'inox') {
     return (
       <div className={base} style={FONDO_INOX}>
-        {reflejo}
-        <span className="font-mono text-xl font-bold tracking-[0.2em] text-zinc-900 sm:text-2xl">AISI 304</span>
-        <span className="font-mono text-xs tracking-[0.3em] text-zinc-700">S/N 0417-26 · LOTE A12</span>
+        <span className="font-mono text-2xl font-medium tracking-[0.16em] text-[#111110]">AISI 304</span>
+        <span className="font-mono text-[11px] tracking-[0.24em] text-[#3F3E3A]">S/N 0417-26</span>
       </div>
     );
   }
-
   if (tipo === 'color') {
     return (
       <div className={base} style={FONDO_INOX}>
-        {reflejo}
-        <span className="np-color-vivo font-mono text-xl font-bold tracking-[0.2em] sm:text-2xl" style={TEXTO_COLOR}>
-          GRABADO COLOR
-        </span>
-        <div className="flex gap-2">
-          {['#b8860b', '#a16207', '#9333ea', '#2563eb', '#0e7490'].map((c) => (
-            <span key={c} className="h-6 w-6 rounded-sm border border-black/10" style={{ backgroundColor: c }} />
-          ))}
-        </div>
+        <span className="font-mono text-xl font-medium tracking-[0.16em] text-[#111110]">GRABADO COLOR</span>
+        <span className="font-mono text-[10px] tracking-[0.2em] text-[#3F3E3A]">OXIDACIÓN CONTROLADA</span>
       </div>
     );
   }
-
   if (tipo === 'anodizado') {
     return (
       <div className={base} style={FONDO_ANODIZADO}>
-        {reflejo}
-        <span className="font-mono text-xl font-bold tracking-[0.2em] text-zinc-100 sm:text-2xl">Q1 · ARRANQUE</span>
-        <span className="font-mono text-xs tracking-[0.3em] text-zinc-300">BOMBA CENTRÍFUGA 7,5 kW</span>
+        <span className="font-mono text-xl font-medium tracking-[0.16em] text-[#F5F4F0]">Q1 · ARRANQUE</span>
+        <span className="font-mono text-[10px] tracking-[0.22em] text-[#9E9A92]">ALUMINIO ANODIZADO</span>
       </div>
     );
   }
-
   if (tipo === 'carrara') {
     return (
       <div className={base} style={FONDO_CARRARA}>
-        <span className="font-serif text-2xl font-semibold tracking-[0.18em] text-stone-800 sm:text-3xl">
-          NP SOLUTIONS
-        </span>
-        <span className="font-serif text-xs tracking-[0.32em] text-stone-600">
+        <span className="font-display text-3xl font-medium tracking-[0.12em] text-[#111110]">NP SOLUTIONS</span>
+        <span className="font-mono text-[10px] tracking-[0.24em] text-[#5C5A55]">
           {medida ? `MÁRMOL CARRARA · ${medida}` : 'MÁRMOL CARRARA'}
         </span>
       </div>
     );
   }
-
   if (tipo === 'grisMara') {
     return (
       <div className={base} style={FONDO_GRIS_MARA}>
-        <span className="font-mono text-xl font-bold tracking-[0.2em] text-stone-50 sm:text-2xl">SECTOR NORTE</span>
-        <span className="font-mono text-xs tracking-[0.3em] text-stone-200">
+        <span className="font-mono text-xl font-medium tracking-[0.18em] text-[#F5F4F0]">SECTOR NORTE</span>
+        <span className="font-mono text-[10px] tracking-[0.22em] text-[#E5E2DC]">
           {medida ? `GRIS MARA · ${medida}` : 'GRANITO GRIS MARA'}
         </span>
       </div>
     );
   }
-
   return (
     <div className={base} style={FONDO_GRANITO}>
-      <span className="font-serif text-3xl italic text-stone-100 sm:text-4xl">In memoriam</span>
-      <span className="font-serif text-sm tracking-[0.35em]" style={{ color: '#c8a96a' }}>
+      <span className="font-display text-4xl italic text-[#F5F4F0]">In memoriam</span>
+      <span className="font-mono text-xs tracking-[0.3em] text-[#C2A87E]">
         {medida ? `1948 — 2026 · ${medida}` : '1948 — 2026'}
       </span>
     </div>
   );
 }
 
-// Frente de tablero interactivo: los pulsadores encienden luces y cambian la pantalla.
 function PanelFrente() {
   const [estado, setEstado] = useState<EstadoTablero>('detenido');
   const [modo, setModo] = useState<'AUTO' | 'MANUAL'>('AUTO');
@@ -2268,56 +1750,48 @@ function PanelFrente() {
     }
   }
 
-  const luces: Record<Orificio, string> = {
-    MARCHA: estado === 'marcha' ? 'np-luz-verde' : '',
-    PARADA: estado === 'detenido' ? 'np-luz-roja' : '',
-    RESET: reset ? 'np-luz-blanca' : '',
-    AUTO: modo === 'AUTO' ? 'np-luz-cian' : '',
-    MANUAL: modo === 'MANUAL' ? 'np-luz-cian' : '',
-    ALARMA: estado === 'alarma' ? 'np-luz-ambar np-titilar' : '',
+  const activos: Record<Orificio, boolean> = {
+    MARCHA: estado === 'marcha',
+    PARADA: estado === 'detenido',
+    RESET: reset,
+    AUTO: modo === 'AUTO',
+    MANUAL: modo === 'MANUAL',
+    ALARMA: estado === 'alarma',
   };
 
   const linea1 =
     estado === 'marcha' ? 'BOMBA 1 · EN MARCHA' : estado === 'alarma' ? 'ALARMA ACTIVA' : 'BOMBA 1 · DETENIDA';
   const linea2 = estado === 'alarma' ? 'PULSE RESET' : `MODO ${modo}`;
-  const colorLinea1 =
-    estado === 'alarma' ? 'text-amber-300' : estado === 'marcha' ? 'text-emerald-300' : 'text-cyan-200';
 
   return (
-    <div className="relative flex h-full w-full flex-col justify-center gap-7 p-8 sm:p-10" style={FONDO_ANODIZADO}>
-      {['left-3 top-3', 'right-3 top-3', 'bottom-3 left-3', 'bottom-3 right-3'].map((pos) => (
-        <span
-          key={pos}
-          aria-hidden="true"
-          className={`absolute ${pos} h-2.5 w-2.5 rounded-full border border-zinc-600 bg-zinc-800`}
-        />
-      ))}
-
+    <div className="relative flex h-full w-full flex-col justify-center gap-8 p-8 sm:p-10" style={FONDO_ANODIZADO}>
       <div className="mx-auto w-full max-w-xs">
-        <div className="mb-2 text-center font-mono text-[10px] font-bold tracking-[0.3em] text-zinc-100">PANTALLA</div>
-        <div
-          role="status"
-          aria-live="polite"
-          className="np-pantalla relative flex h-16 flex-col justify-center overflow-hidden border border-zinc-600 bg-zinc-950 px-3 font-mono text-[11px] tracking-[0.15em]"
-        >
-          <span className={colorLinea1}>{linea1}</span>
-          <span className="mt-1 text-zinc-400">{linea2}</span>
-          {estado === 'marcha' && <span aria-hidden="true" className="np-cinta absolute inset-x-0 bottom-0 h-0.5" />}
+        <div className="mb-2 text-center font-mono text-[9px] uppercase tracking-[0.28em] text-[#8E8A82]">Display</div>
+        <div role="status" aria-live="polite" className="flex h-16 flex-col justify-center border border-white/15 bg-[#0B0B0A] px-4 font-mono text-[11px] tracking-[0.14em]">
+          <span className={estado === 'alarma' ? 'text-[#C2A87E]' : 'text-[#F5F4F0]'}>{linea1}</span>
+          <span className="mt-1 text-[#7A7770]">{linea2}</span>
         </div>
       </div>
 
       <div className="grid grid-cols-3 gap-y-6">
-        {ORIFICIOS.map((t) => (
-          <div key={t} className="flex flex-col items-center gap-2">
-            <span className="font-mono text-[10px] font-bold tracking-[0.2em] text-zinc-100">{t}</span>
-            <button
-              type="button"
-              onClick={() => pulsar(t)}
-              aria-label={`Pulsador ${t.toLowerCase()}`}
-              className={`np-pulsador h-10 w-10 rounded-full border border-zinc-600 bg-zinc-950 ${luces[t]}`}
-            />
-          </div>
-        ))}
+        {ORIFICIOS.map((t) => {
+          const on = activos[t];
+          return (
+            <div key={t} className="flex flex-col items-center gap-2.5">
+              <span className="font-mono text-[9px] tracking-[0.2em] text-[#DCD8D0]">{t}</span>
+              <button
+                type="button"
+                onClick={() => pulsar(t)}
+                aria-label={`Pulsador ${t.toLowerCase()}`}
+                className={`h-9 w-9 cursor-pointer rounded-full border transition-all active:scale-90 ${
+                  on
+                    ? 'border-[#C2A87E] bg-[#C2A87E]/25 shadow-[0_0_16px_rgba(194,168,126,0.35)]'
+                    : 'border-white/20 bg-[#0B0B0A] hover:border-white/50'
+                }`}
+              />
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -2329,9 +1803,7 @@ function WhatsAppWidget() {
 
   useEffect(() => {
     if (!abierto) return;
-    const alPresionarTecla = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setAbierto(false);
-    };
+    const alPresionarTecla = (e: KeyboardEvent) => { if (e.key === 'Escape') setAbierto(false); };
     window.addEventListener('keydown', alPresionarTecla);
     return () => window.removeEventListener('keydown', alPresionarTecla);
   }, [abierto]);
@@ -2340,430 +1812,122 @@ function WhatsAppWidget() {
   const enlace = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(textoLimpio)}`;
 
   return (
-    <aside aria-label="Contacto directo por WhatsApp" className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+    <aside aria-label="Contacto por WhatsApp" className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
       {abierto && (
-        <div
-          id="panel-whatsapp"
-          role="dialog"
-          aria-label="Enviar mensaje por WhatsApp"
-          className="np-emerger w-[calc(100vw-3rem)] max-w-sm overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl"
-        >
-          <div className="flex items-center justify-between bg-emerald-700 px-4 py-3 text-white">
-            <div className="flex items-center gap-3">
-              <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
-                <IconoWhatsApp className="h-4 w-4" />
-                <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-emerald-700 bg-emerald-300" />
-              </span>
-              <div>
-                <div className="text-sm font-semibold">NP Solutions</div>
-                <div className="text-xs text-emerald-100">Lun a Vie · 08:00 a 18:00 hs</div>
-              </div>
+        <div role="dialog" aria-label="Mensaje por WhatsApp" className="w-[calc(100vw-3rem)] max-w-sm border border-[#DCD8D0] bg-white shadow-2xl">
+          <div className="flex items-center justify-between bg-[#0E0E0D] px-5 py-4 text-[#F5F4F0]">
+            <div>
+              <div className="text-xs font-medium uppercase tracking-[0.18em]">NP Solutions</div>
+              <div className="mt-0.5 font-mono text-[10px] text-[#9E9A92]">Lun a Vie · 08:00 a 18:00</div>
             </div>
-            <button
-              type="button"
-              onClick={() => setAbierto(false)}
-              aria-label="Cerrar chat de WhatsApp"
-              className="rounded-full p-1 text-emerald-100 transition-colors hover:bg-white/10 hover:text-white focus:outline-none"
-            >
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path strokeLinecap="round" strokeWidth="1.5" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+            <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar" className="text-xs text-[#9E9A92] hover:text-white">
+              Cerrar
             </button>
           </div>
-
-          <div className="space-y-3 p-4">
-            <div className="np-entrada rounded-2xl rounded-tl-sm bg-stone-100 p-3 text-sm leading-relaxed text-stone-700">
-              Hola, ¿en qué te podemos ayudar? Contanos qué placa en piedra o acero necesitás y te respondemos por WhatsApp.
-            </div>
-
-            <label htmlFor="mensaje-whatsapp" className="sr-only">
-              Tu mensaje
-            </label>
+          <div className="space-y-4 p-5">
+            <p className="text-xs leading-relaxed text-[#5C5A55]">
+              Contanos qué trabajo en piedra o acero necesitás y te respondemos por WhatsApp.
+            </p>
             <textarea
-              id="mensaje-whatsapp"
               rows={3}
               maxLength={1000}
               value={mensaje}
               onChange={(e) => setMensaje(e.target.value)}
-              placeholder="Escribí tu mensaje..."
-              className="w-full resize-none rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-600/15"
+              className="w-full resize-none border border-[#D4D0C8] px-3 py-2 text-sm text-[#111110] focus:border-[#111110] focus:outline-none"
             />
-
             <a
               href={textoLimpio ? enlace : undefined}
               target="_blank"
               rel="noopener noreferrer"
-              aria-disabled={!textoLimpio}
-              onClick={() => {
-                if (textoLimpio) setAbierto(false);
-              }}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 aria-disabled:pointer-events-none aria-disabled:opacity-50"
+              onClick={() => { if (textoLimpio) setAbierto(false); }}
+              className="flex w-full items-center justify-center gap-2 bg-[#111110] px-4 py-3 text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F4F0] transition-colors hover:bg-[#9A7B4F]"
             >
-              <IconoWhatsApp className="h-4 w-4" />
+              <IconoWhatsApp className="h-3.5 w-3.5" />
               Enviar por WhatsApp
             </a>
           </div>
         </div>
       )}
 
-      <div className="relative">
-        {!abierto && <span aria-hidden="true" className="np-pulso absolute inset-0 rounded-full bg-emerald-500" />}
-        <button
-          type="button"
-          onClick={() => setAbierto(!abierto)}
-          aria-expanded={abierto}
-          aria-controls="panel-whatsapp"
-          aria-label={abierto ? 'Cerrar chat de WhatsApp' : 'Abrir chat de WhatsApp con NP Solutions'}
-          className="relative flex items-center gap-3 rounded-full bg-emerald-600 px-4 py-3.5 text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-emerald-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40"
-        >
-          <IconoWhatsApp className="h-5 w-5" />
-          <span className="hidden text-sm font-semibold sm:inline">{abierto ? 'Cerrar' : 'WhatsApp'}</span>
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => setAbierto(!abierto)}
+        aria-expanded={abierto}
+        className="flex items-center gap-2.5 border border-white/15 bg-[#0E0E0D] px-5 py-3.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#F5F4F0] shadow-xl transition-colors hover:border-[#9A7B4F] hover:text-[#C2A87E]"
+      >
+        <IconoWhatsApp className="h-4 w-4" />
+        <span className="hidden sm:inline">{abierto ? 'Cerrar' : 'WhatsApp'}</span>
+      </button>
     </aside>
   );
 }
 
 function AnioActual() {
   const [anio, setAnio] = useState(2026);
-
-  useEffect(() => {
-    setAnio(new Date().getFullYear());
-  }, []);
-
+  useEffect(() => { setAnio(new Date().getFullYear()); }, []);
   return <>{anio}</>;
 }
 
-/* ───────────────────────── ESTILOS Y ANIMACIONES ───────────────────────── */
+/* ───────────────────────── ESTILOS Y TIPOGRAFÍAS ───────────────────────── */
 
 const ESTILOS = `
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
+.np-pagina { font-family: 'DM Sans', system-ui, sans-serif; }
+.font-display { font-family: 'Cormorant Garamond', Georgia, serif; }
+.font-mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 .np-pagina section[id] { scroll-margin-top: 72px; }
 
-/* Paleta marmolería + identidad NP */
-.np-grad { background-image: linear-gradient(90deg, #0a2a9a, #0b6fe6 55%, #00c2f5); }
-.np-grad-piedra { background-image: linear-gradient(90deg, #1c1917, #92400e 55%, #c8a96a); }
-.np-logo-np {
-  background-image: linear-gradient(155deg, #0b6fe6 0%, #00c2f5 38%, #0a2a9a 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.np-texto-bronce {
-  background-image: linear-gradient(90deg, #e7d3a8, #c8a96a, #f5e6c8, #c8a96a);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: np-desplazar 7s linear infinite;
-}
-.np-color-vivo { background-size: 200% auto; animation: np-desplazar 5s linear infinite; }
-@keyframes np-desplazar { to { background-position: 200% center; } }
-
-/* Botón principal piedra */
-.np-btn-piedra {
-  position: relative;
-  overflow: hidden;
-  background-image: linear-gradient(135deg, #1c1917 0%, #292524 55%, #78350f 100%);
-  box-shadow: 0 10px 28px -12px rgba(28, 25, 23, 0.75);
-  transition: box-shadow 0.3s ease, transform 0.3s ease;
-}
-.np-btn-piedra:hover { box-shadow: 0 14px 32px -10px rgba(146, 64, 14, 0.55); transform: translateY(-1px); }
-.np-btn-piedra:disabled { transform: none; box-shadow: none; }
-
-/* Botón acero */
-.np-btn {
-  position: relative;
-  overflow: hidden;
-  background-image: linear-gradient(135deg, #0a2a9a 0%, #0b5fd6 60%, #0b6fe6 100%);
-  box-shadow: 0 10px 30px -12px rgba(11, 111, 230, 0.65);
-  transition: box-shadow 0.3s ease, transform 0.3s ease;
-}
-.np-btn:hover { box-shadow: 0 14px 34px -10px rgba(0, 194, 245, 0.55); transform: translateY(-1px); }
-
-/* Portada basalto / piedra */
-.np-textura-basalto {
+.np-textura-obsidiana {
   background-image:
-    radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1.5px),
-    radial-gradient(rgba(200, 169, 106, 0.05) 1px, transparent 2px),
-    linear-gradient(145deg, rgba(41, 37, 36, 0.7), rgba(12, 10, 9, 0.95));
-  background-size: 18px 18px, 31px 31px, 100% 100%;
-  background-position: 0 0, 7px 11px, 0 0;
+    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1.5px),
+    linear-gradient(160deg, rgba(28, 26, 23, 0.8), rgba(10, 10, 9, 0.98));
+  background-size: 20px 20px, 100% 100%;
 }
-.np-foco-calido {
-  background: radial-gradient(520px circle at var(--mx, 70%) var(--my, 35%), rgba(200, 169, 106, 0.12), transparent 48%);
-}
-.np-orbe { animation: np-orbe 16s ease-in-out infinite; }
-.np-orbe-lento { animation-duration: 22s; animation-direction: reverse; }
-@keyframes np-orbe {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(40px, -30px) scale(1.1); }
-}
-.np-flotar { animation: np-flotar 6s ease-in-out infinite; }
-.np-flotar-2 { animation-delay: -3s; }
-@keyframes np-flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-.np-parpadeo { animation: np-parpadeo 1.6s ease-in-out infinite; }
-@keyframes np-parpadeo { 50% { opacity: 0.3; } }
-.np-entrada { animation: np-entrada 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-@keyframes np-entrada { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
-.np-caer { animation: np-caer 0.25s ease both; }
-@keyframes np-caer { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
-/* Aparición al hacer scroll */
-.np-revelar {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
+.np-entrada { animation: np-entrada 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes np-entrada { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+.np-revelar { opacity: 0; transform: translateY(20px); transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .np-revelar.np-visible { opacity: 1; transform: none; }
-.np-kicker { transform-origin: left; }
-.np-revelar .np-kicker { transform: scaleX(0); transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s; }
-.np-revelar.np-visible .np-kicker { transform: scaleX(1); }
 
-/* Cinta de materiales */
 .np-marquesina-wrap {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
-.np-marquesina { animation: np-marquesina 46s linear infinite; }
+.np-marquesina { animation: np-marquesina 50s linear infinite; }
 .np-marquesina-wrap:hover .np-marquesina { animation-play-state: paused; }
 @keyframes np-marquesina { to { transform: translateX(-50%); } }
 
-/* Tarjetas */
-.np-tarjeta {
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 0.2s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
-}
-.np-tarjeta:hover { border-color: #93c5fd; box-shadow: 0 24px 48px -24px rgba(11, 63, 192, 0.32); }
-.np-tarjeta-piedra:hover { border-color: #c8a96a; box-shadow: 0 24px 48px -24px rgba(28, 25, 23, 0.28); }
-.np-tarjeta::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  background: radial-gradient(360px circle at var(--gx, 50%) var(--gy, 50%), rgba(200, 169, 106, 0.12), transparent 45%);
-}
-.np-tarjeta:hover::before { opacity: 1; }
-.np-reflejo {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.18) 50%, transparent 58%);
-  background-size: 250% 100%;
-  background-repeat: no-repeat;
-  animation: np-reflejo 7s ease-in-out infinite;
-}
-@keyframes np-reflejo { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0% 0; } }
-
-/* Grabado de la portada */
+/* Simulación portada */
 .np-grabado { animation: np-grabar 2.5s linear both; }
 @keyframes np-grabar { 0% { clip-path: inset(0 100% 0 0); } 86%, 100% { clip-path: inset(0 0 0 0); } }
-.np-cabezal {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 0;
-  pointer-events: none;
-  animation: np-cabezal 2.5s linear both;
-}
-@keyframes np-cabezal {
-  0% { left: 0; opacity: 1; }
-  86% { left: 100%; opacity: 1; }
-  100% { left: 100%; opacity: 0; }
-}
+.np-cabezal { position: absolute; top: 0; bottom: 0; left: 0; width: 0; pointer-events: none; animation: np-cabezal 2.5s linear both; }
+@keyframes np-cabezal { 0% { left: 0; opacity: 1; } 86% { left: 100%; opacity: 1; } 100% { left: 100%; opacity: 0; } }
 
-/* HUSILLO CNC CON FRESA DE PUNTA DIAMANTADA (PIEDRA) */
-.np-husillo {
-  position: absolute;
-  bottom: 50%;
-  left: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translateX(-50%);
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
-}
-.np-husillo-cuerpo {
-  width: 28px;
-  height: 110px;
-  border-radius: 3px 3px 2px 2px;
-  background: linear-gradient(90deg, #3f3f46 0%, #d4d4d8 32%, #71717a 62%, #27272a 100%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-}
-.np-husillo-cuello {
-  width: 20px;
-  height: 14px;
-  background: linear-gradient(90deg, #18181b 0%, #a1a1aa 40%, #27272a 100%);
-}
-.np-husillo-porta {
-  width: 14px;
-  height: 12px;
-  clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%);
-  background: linear-gradient(90deg, #52525b, #f4f4f5 40%, #3f3f46);
-}
-.np-fresa-diamante {
-  width: 6px;
-  height: 22px;
-  clip-path: polygon(20% 0, 80% 0, 100% 72%, 50% 100%, 0 72%);
-  background: repeating-linear-gradient(
-    -45deg,
-    #d4d4d8 0px,
-    #ffffff 2px,
-    #71717a 4px
-  );
-  animation: np-girar-fresa 0.12s linear infinite;
-}
-@keyframes np-girar-fresa {
-  50% { filter: brightness(1.35); transform: scaleX(0.88); }
-}
-.np-punto-cnc {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 10px;
-  height: 10px;
-  border-radius: 9999px;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(214, 211, 209, 0.5) 45%, transparent 72%);
-}
-.np-polvo {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 3px;
-  height: 3px;
-  border-radius: 9999px;
-  background: #e7e5e4;
-  opacity: 0.85;
-  animation: np-polvo 0.7s ease-out infinite;
-}
-@keyframes np-polvo {
-  0% { transform: translate(0, 0) scale(1); opacity: 0.9; }
-  100% { transform: translate(var(--cx), var(--cy)) scale(0.4); opacity: 0; }
-}
+.np-husillo { position: absolute; bottom: 50%; left: 0; display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55)); }
+.np-husillo-cuerpo { width: 26px; height: 108px; background: linear-gradient(90deg, #3a3a38 0%, #cfcec9 35%, #666560 68%, #222220 100%); border: 1px solid rgba(255,255,255,0.16); }
+.np-husillo-cuello { width: 18px; height: 12px; background: linear-gradient(90deg, #1b1b19 0%, #a5a49f 42%, #2b2b28 100%); }
+.np-husillo-porta { width: 12px; height: 11px; clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%); background: linear-gradient(90deg, #555450, #ecebe6 45%, #3c3b38); }
+.np-fresa-diamante { width: 5px; height: 22px; clip-path: polygon(20% 0, 80% 0, 100% 72%, 50% 100%, 0 72%); background: repeating-linear-gradient(-45deg, #d4d3ce 0px, #ffffff 2px, #6e6d68 4px); animation: np-girar 0.14s linear infinite; }
+@keyframes np-girar { 50% { filter: brightness(1.3); transform: scaleX(0.88); } }
+.np-polvo { position: absolute; top: 50%; left: 0; width: 2.5px; height: 2.5px; border-radius: 9999px; background: #e8e6e1; animation: np-polvo 0.7s ease-out infinite; }
+@keyframes np-polvo { 0% { transform: translate(0, 0); opacity: 0.85; } 100% { transform: translate(var(--cx), var(--cy)) scale(0.4); opacity: 0; } }
 
-/* LÁSER CELESTE (ACERO Y METALES) */
-.np-haz {
-  position: absolute;
-  bottom: 50%;
-  left: -1px;
-  width: 2px;
-  height: 520px;
-  background: linear-gradient(to top, #e0f2fe, rgba(56, 189, 248, 0.75) 25%, rgba(56, 189, 248, 0));
-  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.9));
-}
-.np-punto {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 16px;
-  height: 16px;
-  border-radius: 9999px;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, #fff 0 22%, #a5f3fc 40%, rgba(56, 189, 248, 0) 70%);
-  box-shadow: 0 0 22px 8px rgba(56, 189, 248, 0.55);
-}
-.np-chispa {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 3px;
-  height: 3px;
-  border-radius: 9999px;
-  background: #fef3c7;
-  box-shadow: 0 0 6px 1px rgba(253, 224, 71, 0.9);
-  animation: np-chispa 0.55s ease-out infinite;
-}
-@keyframes np-chispa {
-  0% { transform: translate(0, 0); opacity: 1; }
-  100% { transform: translate(var(--cx), var(--cy)) scale(0.3); opacity: 0; }
-}
+.np-haz { position: absolute; bottom: 50%; left: -1px; width: 1.5px; height: 500px; background: linear-gradient(to top, #f5f4f0, rgba(194, 168, 126, 0.55) 30%, transparent); }
+.np-punto { position: absolute; top: 50%; left: 0; width: 10px; height: 10px; border-radius: 9999px; transform: translate(-50%, -50%); background: radial-gradient(circle, #fff 0 30%, #c2a87e 55%, transparent 75%); }
 
 .np-detalle { animation: np-aparecer 0.5s ease 2.15s both; }
-@keyframes np-aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.np-progreso {
-  transform-origin: left;
-  background-image: linear-gradient(90deg, #0b6fe6, #22d3ee);
-  animation: np-progreso linear both;
-}
-.np-progreso-piedra {
-  background-image: linear-gradient(90deg, #92400e, #c8a96a);
-}
+@keyframes np-aparecer { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.np-progreso { transform-origin: left; animation: np-progreso linear both; }
 @keyframes np-progreso { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.np-estado-a { animation: np-fin 2.15s linear both; }
-.np-estado-b { animation: np-inicio 2.15s linear both; }
-@keyframes np-fin { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes np-inicio { 0%, 99% { opacity: 0; } 100% { opacity: 1; } }
 
-/* Frente de tablero */
-.np-pantalla { background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px); }
-.np-cinta {
-  background-image: repeating-linear-gradient(90deg, #34d399 0 8px, transparent 8px 14px);
-  animation: np-cinta 0.7s linear infinite;
-}
-@keyframes np-cinta { to { background-position: 14px 0; } }
-.np-pulsador { cursor: pointer; transition: transform 0.12s ease, box-shadow 0.3s ease; }
-.np-pulsador:hover { border-color: #71717a; }
-.np-pulsador:active { transform: scale(0.9); }
-.np-pulsador:focus-visible { outline: 2px solid #22d3ee; outline-offset: 3px; }
-.np-luz-verde {
-  border-color: #4ade80;
-  background: radial-gradient(circle at 35% 30%, #dcfce7, #22c55e 45%, #14532d);
-  box-shadow: 0 0 20px 4px rgba(34, 197, 94, 0.55);
-}
-.np-luz-roja {
-  border-color: #f87171;
-  background: radial-gradient(circle at 35% 30%, #fee2e2, #ef4444 45%, #7f1d1d);
-  box-shadow: 0 0 20px 4px rgba(239, 68, 68, 0.5);
-}
-.np-luz-ambar {
-  border-color: #fbbf24;
-  background: radial-gradient(circle at 35% 30%, #fef3c7, #f59e0b 45%, #78350f);
-  box-shadow: 0 0 20px 4px rgba(245, 158, 11, 0.55);
-}
-.np-luz-cian {
-  border-color: #67e8f9;
-  background: radial-gradient(circle at 35% 30%, #cffafe, #22d3ee 45%, #155e75);
-  box-shadow: 0 0 18px 3px rgba(34, 211, 238, 0.5);
-}
-.np-luz-blanca {
-  border-color: #e2e8f0;
-  background: radial-gradient(circle at 35% 30%, #ffffff, #e2e8f0 45%, #64748b);
-  box-shadow: 0 0 20px 4px rgba(255, 255, 255, 0.45);
-}
-.np-titilar { animation: np-titilar 0.9s steps(1) infinite; }
-@keyframes np-titilar { 50% { opacity: 0.3; } }
-
-/* Confirmación del formulario */
-.np-check-circulo { stroke-dasharray: 151; stroke-dashoffset: 151; animation: np-trazo 0.6s ease-out forwards; }
-.np-check-tilde { stroke-dasharray: 32; stroke-dashoffset: 32; animation: np-trazo 0.4s ease-out 0.5s forwards; }
-@keyframes np-trazo { to { stroke-dashoffset: 0; } }
-
-/* WhatsApp */
-.np-pulso { animation: np-pulso 2.4s cubic-bezier(0, 0, 0.2, 1) infinite; }
-@keyframes np-pulso {
-  0% { transform: scale(1); opacity: 0.55; }
-  80%, 100% { transform: scale(1.35, 1.6); opacity: 0; }
-}
-.np-emerger { transform-origin: bottom right; animation: np-emerger 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-@keyframes np-emerger { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
-
-/* Accesibilidad */
 @media (prefers-reduced-motion: reduce) {
-  .np-pagina *, .np-pagina *::before, .np-pagina *::after {
-    animation: none !important;
-    transition: none !important;
-  }
+  .np-pagina *, .np-pagina *::before, .np-pagina *::after { animation: none !important; transition: none !important; }
   .np-revelar { opacity: 1; transform: none; }
-  .np-revelar .np-kicker { transform: none; }
-  .np-cabezal, .np-estado-a { display: none; }
-  .np-estado-b { opacity: 1; }
-  .np-check-circulo, .np-check-tilde { stroke-dashoffset: 0; }
+  .np-cabezal { display: none; }
 }
 `;
