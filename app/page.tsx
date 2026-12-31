@@ -895,15 +895,33 @@ function SeccionCombinados() {
   return (
     <section id="combinados" className="bg-[#0E0E0D] py-24 text-[#F5F4F0] lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <Revelar>
-          <EncabezadoSeccion
-            oscuro
-            indice="02"
-            antetitulo="Línea combinada & herrajes"
-            titulo="Piedra natural con acero y embellecedores"
-            texto="Elevamos placas conmemorativas, lápidas y cartelería combinando granito o mármol con apliques en acero inoxidable grabado con láser MOPA, distanciadores torneados y accesorios de montaje."
-          />
-        </Revelar>
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+          <Revelar className="lg:col-span-6">
+            <EncabezadoSeccion
+              oscuro
+              indice="02"
+              antetitulo="Línea combinada & herrajes"
+              titulo="Piedra natural con acero y embellecedores"
+              texto="Elevamos placas conmemorativas, lápidas y cartelería combinando granito o mármol con apliques en acero inoxidable grabado con láser MOPA, distanciadores torneados y accesorios de montaje."
+            />
+          </Revelar>
+
+          <Revelar retraso={120} className="lg:col-span-6">
+            <div className="border border-white/15 bg-[#141412] p-4">
+              <div className="aspect-[4/3] overflow-hidden bg-[#1C1C1A]">
+                <img
+                  src={FOTOS.combinadoInox}
+                  alt="Placa combinada de granito Negro Brasil con frente en acero inoxidable AISI 304 y distanciadores"
+                  className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+                />
+              </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.16em]">
+                <span className="text-[#C2A87E]">Negro Brasil + AISI 304</span>
+                <span className="text-[#8E8A82]">Distanciadores torneados</span>
+              </div>
+            </div>
+          </Revelar>
+        </div>
 
         <div className="mt-16 grid gap-px border border-white/15 bg-white/15 sm:grid-cols-2 lg:grid-cols-3">
           {SOLUCIONES_COMBINADAS.map((item) => (
