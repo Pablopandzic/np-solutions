@@ -11,6 +11,8 @@ import {
 const WHATSAPP_NUMERO = '5492304302622';
 const WHATSAPP_VISIBLE = '+54 9 2304 30-2622';
 const CORREO = 'adm.npsolutions@gmail.com';
+const INSTAGRAM_USUARIO = '@NPSolutions.arg';
+const INSTAGRAM_URL = 'https://www.instagram.com/NPSolutions.arg/';
 const LIMITE_MB = 4;
 const LIMITE_BYTES = LIMITE_MB * 1024 * 1024;
 const EXTENSIONES = ['.pdf', '.dxf', '.dwg', '.step', '.stp', '.png', '.jpg', '.jpeg'];
@@ -1242,6 +1244,16 @@ function SeccionCotizacion({
                 {CORREO}
               </a>
             </ContactoItem>
+            <ContactoItem titulo="Instagram">
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#111110] transition-colors hover:text-[#9A7B4F]"
+              >
+                {INSTAGRAM_USUARIO}
+              </a>
+            </ContactoItem>
             <ContactoItem titulo="Horario">
               <span className="text-[#5C5A55]">Lunes a viernes · 08:00 a 18:00 hs</span>
             </ContactoItem>
@@ -1451,6 +1463,11 @@ function PiePagina() {
           <p className="mt-1.5 break-all text-xs">
             <a href={`mailto:${CORREO}`} className="text-[#F5F4F0] transition-colors hover:text-[#C2A87E]">
               {CORREO}
+            </a>
+          </p>
+          <p className="mt-1.5 text-xs">
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="text-[#F5F4F0] transition-colors hover:text-[#C2A87E]">
+              Instagram · {INSTAGRAM_USUARIO}
             </a>
           </p>
         </div>
