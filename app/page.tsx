@@ -30,13 +30,13 @@ const FOTOS = {
   inox: '/fotos/inox.jpg',
   color: '/fotos/color.jpg',
   anodizado: '/fotos/anodizado.jpg',
-  negroBoreal: '',
-  rojoDragon: '',
-  rosaSalto: '',
-  travertino: '',
-  basalto: '',
-  combinadoInox: '',
-  bronceLaton: '',
+  negroBoreal: '/fotos/negro-boreal.jpg',
+  rojoDragon: '/fotos/rojo-dragon.jpg',
+  rosaSalto: '/fotos/rosa-salto.jpg',
+  travertino: '/fotos/travertino.jpg',
+  basalto: '/fotos/basalto.jpg',
+  combinadoInox: '/fotos/combinado-inox.jpg',
+  bronceLaton: '/fotos/bronce-laton.jpg',
 };
 
 type EstadoEnvio = 'idle' | 'enviando' | 'ok' | 'error';
