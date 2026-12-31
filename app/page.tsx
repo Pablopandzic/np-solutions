@@ -4,7 +4,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type CSSProperties,
   type DragEvent as ReactDragEvent,
   type ReactNode,
 } from 'react';
@@ -20,8 +19,9 @@ const LOGO = '/logo-np.png';
 const VIDEOS = { hero: '' };
 
 /*
-- Las 6 fotos nuevas de tu carpeta de Drive "NP Solutions - Fotos Web"
-- Descargalas y copialas dentro de public/fotos/ con estos mismos nombres.
+- Fotos reales en public/fotos/
+- Las 6 que ya subiste se usan directo en la portada, el selector y el catálogo.
+- Si más adelante sumás fotos específicas de otros granitos o combinados, completá la ruta acá.
  */
 const FOTOS = {
   negroBrasil: '/fotos/negro-brasil.jpg',
@@ -30,19 +30,34 @@ const FOTOS = {
   inox: '/fotos/inox.jpg',
   color: '/fotos/color.jpg',
   anodizado: '/fotos/anodizado.jpg',
-  frentes: '/fotos/anodizado.jpg',
+  negroBoreal: '',
+  rojoDragon: '',
+  rosaSalto: '',
+  travertino: '',
+  basalto: '',
+  combinadoInox: '',
+  bronceLaton: '',
 };
 
 type EstadoEnvio = 'idle' | 'enviando' | 'ok' | 'error';
-type TipoMuestra = 'negroBrasil' | 'carrara' | 'grisMara' | 'inox' | 'color' | 'anodizado';
-type EstadoTablero = 'detenido' | 'marcha' | 'alarma';
-type VariedadPiedra = 'negroBrasil' | 'carrara' | 'grisMara';
-type MedidaPiedra = '20x30' | '30x40' | '40x60' | 'custom';
+type MedidaPiedra = '20x30' | '30x40' | '40x60' | '50x70' | 'custom';
+
+type ClaveOpcion =
+  | 'negroBrasil'
+  | 'carrara'
+  | 'grisMara'
+  | 'negroBoreal'
+  | 'rojoDragon'
+  | 'rosaSalto'
+  | 'travertino'
+  | 'basalto'
+  | 'combInox'
+  | 'combEmbellecedor';
 
 const ENLACES: Array<{ href: string; texto: string; soloMovil?: boolean }> = [
   { href: '#piedra', texto: 'Piedra' },
-  { href: '#materiales', texto: 'Catálogo' },
-  { href: '#metales', texto: 'Acero' },
+  { href: '#combinados', texto: 'Combinados' },
+  { href: '#materiales', texto: 'Materiales' },
   { href: '#servicios', texto: 'Capacidades' },
   { href: '#industrias', texto: 'Sectores' },
   { href: '#proceso', texto: 'Proceso', soloMovil: true },
@@ -59,241 +74,307 @@ const DATOS_CLAVE: Array<{
   prefijo?: string;
   sufijo?: string;
 }> = [
-  { valor: 'Piedra & Acero', texto: 'Dos divisiones técnicas bajo el mismo techo' },
-  { prefijo: '±', numero: 0.1, desde: 2, decimales: 1, sufijo: ' mm', texto: 'Tolerancia en mecanizado CNC' },
-  { valor: 'Exterior', texto: 'Bajo relieve epoxi liso y recocido inoxidable' },
-  { valor: 'Pilar, AR', texto: 'Taller propio con envíos a todo el país' },
+  { valor: 'Piedra & Acero', texto: 'Mecanizado CNC en piedra natural y láser fibra MOPA' },
+  { prefijo: '±', numero: 0.1, desde: 2, decimales: 1, sufijo: ' mm', texto: 'Tolerancia en grabado y perforado CNC' },
+  { valor: 'Pintura epoxi', texto: 'Terminación exterior de alta adherencia y contraste' },
+  { valor: 'Pilar, AR', texto: 'Taller propio · Envíos a todo el país' },
 ];
 
-const VARIEDADES_PIEDRA: Record<
-  VariedadPiedra,
-  { etiqueta: string; muestra: TipoMuestra; nota: string; espesor: string }
+const GALERIA_PORTADA: Array<{
+  src: string;
+  etiqueta: string;
+  titulo: string;
+  subtitulo: string;
+}> = [
+  {
+    src: FOTOS.negroBrasil,
+    etiqueta: '01 / Arte funerario',
+    titulo: 'Granito Negro Brasil',
+    subtitulo: 'Bajo relieve CNC · Pintura epoxi dorada',
+  },
+  {
+    src: FOTOS.carrara,
+    etiqueta: '02 / Cartelería institucional',
+    titulo: 'Mármol Carrara',
+    subtitulo: 'Tipografía serif · Pintura epoxi negra',
+  },
+  {
+    src: FOTOS.grisMara,
+    etiqueta: '03 / Señalética exterior',
+    titulo: 'Granito Gris Mara',
+    subtitulo: 'Bajo relieve CNC · Pintura epoxi blanca',
+  },
+  {
+    src: FOTOS.inox,
+    etiqueta: '04 / Acero inoxidable',
+    titulo: 'AISI 304 · Recocido MOPA',
+    subtitulo: 'Marcado negro plano con código QR',
+  },
+  {
+    src: FOTOS.color,
+    etiqueta: '05 / Identificación especial',
+    titulo: 'Color sobre inoxidable',
+    subtitulo: 'Oxidación controlada sin tintas',
+  },
+];
+
+const OPCIONES_SELECTOR: Record<
+  ClaveOpcion,
+  {
+    etiqueta: string;
+    grupo: 'Piedra natural' | 'Combinado piedra + acero';
+    foto: string;
+    espesor: string;
+    colorMuestra: string;
+    nota: string;
+  }
 > = {
   negroBrasil: {
     etiqueta: 'Negro Brasil',
-    muestra: 'negroBrasil',
+    grupo: 'Piedra natural',
+    foto: FOTOS.negroBrasil,
     espesor: '2 cm',
-    nota: 'Granito oscuro de grano fino y pulido espejo. Máximo contraste con relleno dorado, blanco o plateado.',
+    colorMuestra: '#181817',
+    nota: 'Granito oscuro pulido espejo. Contraste máximo con pintura epoxi dorada, blanca o plateada.',
   },
   carrara: {
     etiqueta: 'Mármol Carrara',
-    muestra: 'carrara',
+    grupo: 'Piedra natural',
+    foto: FOTOS.carrara,
     espesor: '2 cm',
-    nota: 'Elegancia atemporal con vetas naturales grises y bajo relieve oscuro liso con relleno epoxi.',
+    colorMuestra: '#EAE9E4',
+    nota: 'Estética clásica con vetas grises naturales y bajo relieve CNC con pintura epoxi negra.',
   },
   grisMara: {
     etiqueta: 'Gris Mara',
-    muestra: 'grisMara',
+    grupo: 'Piedra natural',
+    foto: FOTOS.grisMara,
     espesor: '2 cm',
-    nota: 'Granito nacional uniforme de alta resistencia, elegido para placas en serie y señalética exterior.',
+    colorMuestra: '#8A8985',
+    nota: 'Granito nacional uniforme y muy resistente, ideal para placas en serie y señalética exterior.',
+  },
+  negroBoreal: {
+    etiqueta: 'Negro Boreal',
+    grupo: 'Piedra natural',
+    foto: FOTOS.negroBoreal || FOTOS.negroBrasil,
+    espesor: '2 cm',
+    colorMuestra: '#252627',
+    nota: 'Granito oscuro con sutil destello mineral, elegido para lápidas y placas conmemorativas de alta gama.',
+  },
+  rojoDragon: {
+    etiqueta: 'Rojo Dragón',
+    grupo: 'Piedra natural',
+    foto: FOTOS.rojoDragon || FOTOS.negroBrasil,
+    espesor: '2 cm',
+    colorMuestra: '#5E2A26',
+    nota: 'Granito de tono rojizo profundo con excelente lectura en pintura epoxi blanca o dorada.',
+  },
+  rosaSalto: {
+    etiqueta: 'Rosa del Salto',
+    grupo: 'Piedra natural',
+    foto: FOTOS.rosaSalto || FOTOS.grisMara,
+    espesor: '2 cm',
+    colorMuestra: '#9C7F78',
+    nota: 'Granito tradicional de alta durabilidad exterior para cementerios parque y obras públicas.',
+  },
+  travertino: {
+    etiqueta: 'Travertino',
+    grupo: 'Piedra natural',
+    foto: FOTOS.travertino || FOTOS.carrara,
+    espesor: '2 cm',
+    colorMuestra: '#D8CEBD',
+    nota: 'Piedra calcárea cálida para cartelería arquitectónica, ingresos de barrios y espacios culturales.',
+  },
+  basalto: {
+    etiqueta: 'Basalto / Pizarra',
+    grupo: 'Piedra natural',
+    foto: FOTOS.basalto || FOTOS.negroBrasil,
+    espesor: '2 – 3 cm',
+    colorMuestra: '#2F3031',
+    nota: 'Acabado mate contemporáneo, muy demandado en arquitectura moderna y señalética sobria.',
+  },
+  combInox: {
+    etiqueta: 'Piedra + Aplique Inox',
+    grupo: 'Combinado piedra + acero',
+    foto: FOTOS.combinadoInox || FOTOS.inox,
+    espesor: '2 cm + 1,5 mm',
+    colorMuestra: '#696A6C',
+    nota: 'Base de granito Negro Brasil o Gris Mara con frente de acero inoxidable AISI 304 grabado con láser MOPA.',
+  },
+  combEmbellecedor: {
+    etiqueta: 'Piedra + Embellecedores',
+    grupo: 'Combinado piedra + acero',
+    foto: FOTOS.negroBrasil,
+    espesor: '2 cm + herrajes',
+    colorMuestra: '#9A7B4F',
+    nota: 'Placa mecanizada lista para instalar con distanciadores torneados, rosetas o tapatornillos en acero o bronce.',
   },
 };
 
 const MEDIDAS_PIEDRA: Record<
   MedidaPiedra,
-  { etiqueta: string; subtitulo: string; uso: string; proporcion: string }
+  { etiqueta: string; subtitulo: string; uso: string }
 > = {
-  '20x30': {
-    etiqueta: '20 × 30 cm',
-    subtitulo: 'Compacta',
-    uso: 'Nichos, columbarios y placas recordatorias',
-    proporcion: 'aspect-[4/3]',
-  },
-  '30x40': {
-    etiqueta: '30 × 40 cm',
-    subtitulo: 'Mediana',
-    uso: 'Lápidas, homenajes y placas institucionales',
-    proporcion: 'aspect-[4/3]',
-  },
-  '40x60': {
-    etiqueta: '40 × 60 cm',
-    subtitulo: 'Grande',
-    uso: 'Señalética arquitectónica y cartelería exterior',
-    proporcion: 'aspect-[4/3]',
-  },
-  custom: {
-    etiqueta: 'A medida',
-    subtitulo: 'Según plano',
-    uso: 'Proyectos especiales y series para marmolerías',
-    proporcion: 'aspect-[4/3]',
-  },
+  '20x30': { etiqueta: '20 × 30 cm', subtitulo: 'Compacta', uso: 'Nichos, columbarios y placas recordatorias' },
+  '30x40': { etiqueta: '30 × 40 cm', subtitulo: 'Estándar', uso: 'Lápidas, homenajes y placas institucionales' },
+  '40x60': { etiqueta: '40 × 60 cm', subtitulo: 'Cartelería', uso: 'Señalética arquitectónica y accesos' },
+  '50x70': { etiqueta: '50 × 70 cm', subtitulo: 'Monumental', uso: 'Frentes, monolitos y carteles de obra' },
+  custom: { etiqueta: 'A medida', subtitulo: 'Según plano', uso: 'Proyectos especiales y series para marmolerías' },
 };
 
 const FICHA_PIEDRA: Array<[string, string]> = [
-  ['Materiales', 'Granito Negro Brasil, Mármol Carrara y Granito Gris Mara'],
   ['Proceso', 'Mecanizado CNC en bajo relieve con fresa de punta diamantada'],
-  ['Terminación', 'Relleno epoxi liso apto para sol, lluvia y exterior'],
-  ['Aplicaciones', 'Lápidas, nichos, placas institucionales y tercerización'],
+  ['Pintura', 'Pintura epoxi de exterior (dorada, negra, blanca o plateada)'],
+  ['Líneas', 'Arte funerario, placas conmemorativas, señalética y tercerización'],
+  ['Fijaciones', 'Perforado de precisión, distanciadores y embellecedores a pedido'],
 ];
 
-const FICHA_ACEROS: Array<[string, string]> = [
-  ['Materiales', 'Acero inoxidable AISI 304 / 316L, aluminio anodizado y chapa'],
-  ['Proceso', 'Láser fibra MOPA (recocido negro en frío, color y surco) + CNC'],
-  ['Tolerancia', '±0,1 mm en perforado y alineación de frentes de tablero'],
-  ['Integración', 'Corte láser de chapa, plegado, torneado y pintura industrial'],
+const SOLUCIONES_COMBINADAS = [
+  {
+    numero: '01',
+    titulo: 'Piedra + Placa en Inoxidable',
+    texto: 'Base sólida de granito Negro Brasil o Gris Mara combinada con aplique frontal en acero inoxidable AISI 304 grabado con láser MOPA.',
+    detalle: 'Estética contemporánea · Sin oxidación',
+  },
+  {
+    numero: '02',
+    titulo: 'Distanciadores y Embellecedores',
+    texto: 'Soportes torneados macizos, rosetas decorativas y tapatornillos antivandálicos en acero inoxidable cepillado, bronce o negro mate.',
+    detalle: 'Montaje elevado o al ras · Exterior',
+  },
+  {
+    numero: '03',
+    titulo: 'Apliques y Símbolos en Acero',
+    texto: 'Cruces, laureles, escudos institucionales, fechas y logotipos cortados en acero inoxidable para montar sobre piedra natural.',
+    detalle: 'Corte láser de precisión · Fijación oculta',
+  },
+  {
+    numero: '04',
+    titulo: 'Portafotos y Marcos Funerarios',
+    texto: 'Alojamientos mecanizados en piedra y marcos perimetrales en inoxidable para fotocerámica, con terminación prolija y sellado.',
+    detalle: 'Arte funerario · Nichos y lápidas',
+  },
+  {
+    numero: '05',
+    titulo: 'Cartelería Arquitectónica Doble Capa',
+    texto: 'Señalética de ingresos, barrios cerrados, edificios y bodegas combinando piedra natural mecanizada con detalles metálicos.',
+    detalle: 'Proyectos a medida · Series',
+  },
+  {
+    numero: '06',
+    titulo: 'Códigos QR e Inscripciones Técnicas',
+    texto: 'Inserción de chapas inox con código QR o numeración de trazabilidad sobre monumentos, parques y cementerios.',
+    detalle: 'Recocido negro en frío MOPA',
+  },
+];
+
+const CATALOGO_MATERIALES: Array<{
+  categoria: 'Piedra' | 'Acero' | 'Combinado';
+  nombre: string;
+  acabado: string;
+  uso: string;
+  foto?: string;
+  muestra: string;
+}> = [
+  { categoria: 'Piedra', nombre: 'Granito Negro Brasil', acabado: 'Pulido espejo · Pintura epoxi dorada/blanca', uso: 'Lápidas, homenajes, cartelería', foto: FOTOS.negroBrasil, muestra: '#181817' },
+  { categoria: 'Piedra', nombre: 'Mármol Carrara', acabado: 'Veta gris natural · Pintura epoxi negra', uso: 'Placas institucionales, nichos', foto: FOTOS.carrara, muestra: '#EAE9E4' },
+  { categoria: 'Piedra', nombre: 'Granito Gris Mara', acabado: 'Grano uniforme · Alta durabilidad', uso: 'Cementerios parque, señalética', foto: FOTOS.grisMara, muestra: '#8A8985' },
+  { categoria: 'Piedra', nombre: 'Granito Negro Boreal', acabado: 'Oscuro con destello mineral', uso: 'Arte funerario premium, monolitos', muestra: '#252627' },
+  { categoria: 'Piedra', nombre: 'Granito Rojo Dragón', acabado: 'Tono rojizo intenso · Exterior', uso: 'Lápidas, cartelería clásica', muestra: '#5E2A26' },
+  { categoria: 'Piedra', nombre: 'Granito Rosa del Salto', acabado: 'Tradicional nacional de alta dureza', uso: 'Placas en serie, obras públicas', muestra: '#9C7F78' },
+  { categoria: 'Piedra', nombre: 'Mármol Travertino', acabado: 'Tono arena cálido · Arquitectónico', uso: 'Ingresos, hoteles, señalética', muestra: '#D8CEBD' },
+  { categoria: 'Piedra', nombre: 'Basalto / Pizarra', acabado: 'Mate contemporáneo · Textura sobria', uso: 'Arquitectura moderna, exteriores', muestra: '#2F3031' },
+  { categoria: 'Acero', nombre: 'Acero Inoxidable AISI 304', acabado: 'Recocido negro plano sin bajo relieve', uso: 'Placas, QR, apliques combinados', foto: FOTOS.inox, muestra: '#C7C6C2' },
+  { categoria: 'Acero', nombre: 'Acero Inoxidable AISI 316L', acabado: 'Grado marino · Máxima anticorrosión', uso: 'Costa, intemperie extrema, industria', foto: FOTOS.inox, muestra: '#B4B3AE' },
+  { categoria: 'Acero', nombre: 'Inoxidable Color MOPA', acabado: 'Oxidación controlada sin tintas', uso: 'Logos corporativos, detalles de marca', foto: FOTOS.color, muestra: '#6E7A89' },
+  { categoria: 'Combinado', nombre: 'Aluminio Anodizado y Bronce', acabado: 'Anodizado negro / embellecedores cepillados', uso: 'Cartelería, distanciadores, marcos', foto: FOTOS.anodizado, muestra: '#9A7B4F' },
 ];
 
 const SERVICIOS_PIEDRA = [
   {
-    titulo: 'Grabado CNC en mármol y granito',
-    texto: 'Letras, fechas, escudos y diseños complejos mecanizados en bajo relieve con fresa diamantada sobre piedra natural.',
+    titulo: 'Piedras mecanizadas en bajo relieve CNC',
+    texto: 'Trazado y fresado de letras, escudos, tipografías serif y símbolos con fresa diamantada sobre granito y mármol.',
   },
   {
-    titulo: 'Relleno epoxi liso de exterior',
-    texto: 'Base lisa y relleno de alta adherencia en negro, dorado, blanco o plateado, preparado para resistir años a la intemperie.',
+    titulo: 'Terminación con pintura epoxi',
+    texto: 'Aplicación prolija de pintura epoxi para exterior en negro, dorado, blanco o plateado, logrando alto contraste y durabilidad.',
   },
   {
-    titulo: 'Placas funerarias y conmemorativas',
-    texto: 'Lápidas, placas para nichos y columbarios, señalética para cementerios parque y tercerización para marmolerías.',
+    titulo: 'Arte funerario y tercerización',
+    texto: 'Lápidas, placas para nichos y columbarios, portafotos y servicio de grabado CNC para marmolerías y cementerios parque.',
   },
   {
-    titulo: 'Señalética arquitectónica',
-    texto: 'Placas institucionales, numeración exterior y cartelería sobria en piedra natural, unitarias o en serie.',
+    titulo: 'Cartelería y señalética en piedra',
+    texto: 'Placas fundacionales, numeración de calles y parcelas, ingresos de barrios y cartelería arquitectónica.',
   },
 ];
 
-const SERVICIOS_ACERO = [
+const SERVICIOS_METAL = [
   {
-    titulo: 'Grabado láser MOPA en inoxidable',
-    texto: 'Recocido negro en frío sin bajo relieve o grabado profundo en AISI 304 y 316L. Textos, logos, series, QR y DataMatrix.',
+    titulo: 'Combinados piedra + acero inoxidable',
+    texto: 'Apliques, chapas frontales, escudos y logotipos en acero inoxidable AISI 304/316L integrados sobre placas de piedra.',
   },
   {
-    titulo: 'Color por oxidación controlada',
-    texto: 'Tonos dorados, azules, violetas y turquesas directamente sobre el acero inoxidable, sin tintas ni solventes.',
+    titulo: 'Embellecedores, distanciadores y herrajes',
+    texto: 'Provisión y mecanizado de fijaciones en inoxidable, bronce cepillado o negro mate, con perforado exacto listo para colocar.',
   },
   {
-    titulo: 'Frentes de tablero mecanizados',
-    texto: 'Ruteado CNC y rotulación láser en la misma pieza: cada texto queda exactamente alineado con su orificio.',
+    titulo: 'Grabado láser fibra MOPA',
+    texto: 'Recocido negro en frío, grabado en color por oxidación controlada, números de serie, códigos QR y DataMatrix.',
   },
   {
-    titulo: 'Fabricación metálica integral',
-    texto: 'Corte láser de chapa, plegado, torneado y pintura industrial para entregar el conjunto listo para montar.',
-  },
-];
-
-const MATERIALES_PIEDRA: Array<{
-  muestra: TipoMuestra;
-  foto: string;
-  nombre: string;
-  resultado: string;
-  descripcion: string;
-  usos: string;
-}> = [
-  {
-    muestra: 'negroBrasil',
-    foto: FOTOS.negroBrasil,
-    nombre: 'Granito Negro Brasil',
-    resultado: 'Bajo relieve de alto contraste',
-    descripcion:
-      'Piedra oscura de grano fino y pulido espejo que realza tipografías y símbolos mecanizados con relleno dorado, blanco o plateado.',
-    usos: 'Lápidas · Placas conmemorativas · Exterior',
-  },
-  {
-    muestra: 'carrara',
-    foto: FOTOS.carrara,
-    nombre: 'Mármol Carrara',
-    resultado: 'Terminación clásica y sobria',
-    descripcion:
-      'Mecanizado CNC de trazo limpio con relleno epoxi liso oscuro, conservando la naturalidad de sus vetas grises.',
-    usos: 'Placas institucionales · Nichos · Arquitectura',
-  },
-  {
-    muestra: 'grisMara',
-    foto: FOTOS.grisMara,
-    nombre: 'Granito Gris Mara',
-    resultado: 'Resistencia uniforme en serie',
-    descripcion:
-      'Granito gris de excelente comportamiento a la intemperie, elegido para cementerios parque y señalética en volumen.',
-    usos: 'Cementerios · Señalética urbana · Series',
+    titulo: 'Piezas técnicas a pedido',
+    texto: 'Corte láser de chapa, rotulación en aluminio anodizado y soluciones complementarias para proyectos especiales.',
   },
 ];
-
-const MATERIALES_ACERO: Array<{
-  muestra: TipoMuestra;
-  foto: string;
-  nombre: string;
-  resultado: string;
-  descripcion: string;
-  usos: string;
-}> = [
-  {
-    muestra: 'inox',
-    foto: FOTOS.inox,
-    nombre: 'Acero inoxidable AISI 304',
-    resultado: 'Recocido negro sin bajo relieve',
-    descripcion:
-      'Marcado en frío con láser fibra MOPA sin quitar material, o grabado con surco para piezas expuestas a abrasión severa.',
-    usos: 'Placas técnicas · Trazabilidad · Señalética',
-  },
-  {
-    muestra: 'color',
-    foto: FOTOS.color,
-    nombre: 'Color sobre inoxidable',
-    resultado: 'Oxidación controlada sin tintas',
-    descripcion:
-      'Dorados, azules, violetas y turquesas obtenidos por control preciso de pulso láser directamente sobre el metal.',
-    usos: 'Logos corporativos · Identificación visual',
-  },
-  {
-    muestra: 'anodizado',
-    foto: FOTOS.anodizado,
-    nombre: 'Aluminio anodizado y chapa',
-    resultado: 'Contraste y lectura a distancia',
-    descripcion:
-      'Rotulación permanente en aluminio anodizado y grabado que descubre el metal brillante sobre chapa pintada.',
-    usos: 'Frentes de tablero · Gabinetes · Escalas',
-  },
-];
-
-type MaterialItem = (typeof MATERIALES_PIEDRA)[number];
 
 const INDUSTRIAS = [
   {
-    titulo: 'Marmolerías y funeraria',
-    texto: 'Lápidas, placas para nichos, columbarios y tercerización CNC en Negro Brasil, Gris Mara y Carrara.',
+    titulo: 'Arte funerario y marmolerías',
+    texto: 'Lápidas, placas de nicho, columbarios y tercerización de grabado CNC con plazos previsibles.',
   },
   {
-    titulo: 'Arquitectura y señalética',
-    texto: 'Placas institucionales, numeración exterior y cartelería permanente en piedra natural y acero.',
+    titulo: 'Cementerios parque',
+    texto: 'Series estandarizadas en Gris Mara, Negro Brasil y acero inoxidable, con señalética de sectores.',
   },
   {
-    titulo: 'Tableristas y energía',
-    texto: 'Frentes de tablero mecanizados y rotulados en aluminio anodizado, inoxidable o chapa pintada.',
+    titulo: 'Arquitectura y desarrollos',
+    texto: 'Cartelería exterior, numeración, placas de consorcio e ingresos de barrios privados.',
   },
   {
-    titulo: 'Oil & Gas y minería',
-    texto: 'Identificación de válvulas, bridas y equipos en inoxidable con grabado profundo resistente a abrasión.',
+    titulo: 'Instituciones y municipios',
+    texto: 'Placas fundacionales, homenajes, monolitos conmemorativos y cartelería histórica combinada.',
   },
   {
-    titulo: 'Farmacéutica y alimentaria',
-    texto: 'Marcado por recocido en frío sobre acero inoxidable para trazabilidad sin cavidades.',
+    titulo: 'Estudios de diseño y paisajismo',
+    texto: 'Piezas especiales en travertino, basalto o Carrara integradas con herrajes y apliques metálicos.',
   },
   {
-    titulo: 'Fabricantes de equipos',
-    texto: 'Placas de características, códigos QR, números de serie y piezas mecanizadas en serie.',
+    titulo: 'Industria y equipamiento',
+    texto: 'Placas de identificación en inoxidable AISI 304/316L con recocido negro, series y códigos QR.',
   },
 ];
 
 const PASOS = [
   {
     numero: '01',
-    titulo: 'Material y plano',
-    texto: 'Definimos piedra o metal, la medida y el texto o archivo técnico (DXF, DWG, PDF o foto con cotas).',
+    titulo: 'Material y diseño',
+    texto: 'Definimos piedra, acero o combinación, medida estándar o a plano, y el texto o archivo (DXF, DWG, PDF o foto).',
   },
   {
     numero: '02',
     titulo: 'Cotización formal',
-    texto: 'Enviamos presupuesto con plazo de entrega, tipo de terminación y condiciones comerciales.',
+    texto: 'Enviamos presupuesto claro detallando material, pintura epoxi, herrajes o embellecedores y plazo de entrega.',
   },
   {
     numero: '03',
-    titulo: 'Producción en taller',
-    texto: 'Mecanizamos piedra con fresa diamantada y relleno epoxi liso, o grabamos metal con láser MOPA en Pilar.',
+    titulo: 'Fabricación en taller',
+    texto: 'Mecanizamos la piedra en CNC con fresa diamantada y grabamos los componentes de acero en láser fibra MOPA.',
   },
   {
     numero: '04',
     titulo: 'Entrega',
-    texto: 'Retiro en taller o envío a todo el país con embalaje protector, lista para instalar.',
+    texto: 'Retiro en Pilar o envío protegido a todo el país, lista para instalar.',
   },
 ];
 
@@ -301,19 +382,17 @@ const MARQUESINA = [
   'Granito Negro Brasil',
   'Mármol Carrara',
   'Granito Gris Mara',
-  'Bajo relieve CNC',
-  'Relleno epoxi liso',
-  'Acero inoxidable AISI 304',
-  'Láser fibra MOPA',
-  'Grabado en color',
-  'Frentes de tablero',
-  'Aluminio anodizado',
+  'Negro Boreal',
+  'Rojo Dragón',
+  'Rosa del Salto',
+  'Travertino',
+  'Basalto',
+  'Arte Funerario',
+  'Cartelería en Piedra',
+  'Combinados Piedra + Acero',
+  'Embellecedores',
+  'Pintura Epoxi',
 ];
-
-const ORIFICIOS = ['MARCHA', 'PARADA', 'RESET', 'AUTO', 'MANUAL', 'ALARMA'] as const;
-type Orificio = (typeof ORIFICIOS)[number];
-
-const DURACION_CICLO = 4800;
 
 const CLASE_CAMPO =
   'w-full rounded-none border border-[#D4D0C8] bg-white px-4 py-3 text-sm text-[#111110] placeholder:text-[#8C8880] transition focus:border-[#111110] focus:outline-none';
@@ -338,11 +417,13 @@ export default function Home() {
     detalle: string;
   } | null>(null);
 
-  function cotizarPiedra(piedra: VariedadPiedra, medida: MedidaPiedra) {
+  function cotizarConfiguracion(opcion: ClaveOpcion, medida: MedidaPiedra) {
+    const info = OPCIONES_SELECTOR[opcion];
+    const dim = MEDIDAS_PIEDRA[medida];
     setPreseleccion({
-      servicio: 'Grabado y mecanizado CNC en piedra',
-      material: `${VARIEDADES_PIEDRA[piedra].etiqueta} · ${MEDIDAS_PIEDRA[medida].etiqueta}`,
-      detalle: `Consulta por placa en ${VARIEDADES_PIEDRA[piedra].etiqueta}, medida ${MEDIDAS_PIEDRA[medida].etiqueta}, bajo relieve CNC con relleno epoxi liso.`,
+      servicio: info.grupo === 'Combinado piedra + acero' ? 'Combinado piedra + acero / embellecedores' : 'Piedras mecanizadas (CNC)',
+      material: `${info.etiqueta} · ${dim.etiqueta}`,
+      detalle: `Consulta por ${info.etiqueta} (${dim.etiqueta}), terminación en bajo relieve CNC con pintura epoxi para exterior.`,
     });
     document.getElementById('cotizar')?.scrollIntoView({ behavior: 'smooth' });
   }
@@ -354,9 +435,9 @@ export default function Home() {
       <main>
         <Hero />
         <Marquesina />
-        <SeccionPiedra onCotizar={cotizarPiedra} />
+        <SeccionPiedra onCotizar={cotizarConfiguracion} />
+        <SeccionCombinados />
         <SeccionMateriales />
-        <SeccionAceros />
         <SeccionServicios />
         <SeccionIndustrias />
         <SeccionProceso />
@@ -496,59 +577,64 @@ function Encabezado() {
   );
 }
 
-/* ───────────────────────── 2. PORTADA ───────────────────────── */
+/* ───────────────────────── 2. PORTADA (CON FOTOS REALES) ───────────────────────── */
 
 function Hero() {
   return (
     <section id="inicio" className="relative overflow-hidden bg-[#0E0E0D] text-[#F5F4F0]">
-      <div aria-hidden="true" className="np-textura-obsidiana pointer-events-none absolute inset-0" />
-
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-5 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-24">
         <div className="lg:col-span-6">
           <p className="np-entrada flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.22em] text-[#C2A87E]">
             <span className="h-px w-8 bg-[#9A7B4F]" />
-            Pilar, Buenos Aires · Est. Industrial
+            Pilar, Buenos Aires · Piedra mecanizada &amp; Acero
           </p>
           <h1
-            className="np-entrada font-display mt-6 text-[2.9rem] font-normal leading-[1.02] tracking-[-0.015em] sm:text-6xl lg:text-[4.25rem]"
+            className="np-entrada font-display mt-6 text-[2.85rem] font-normal leading-[1.03] tracking-[-0.015em] sm:text-6xl lg:text-[4.1rem]"
             style={{ animationDelay: '90ms' }}
           >
-            Mármol, granito <br className="hidden sm:inline" />
-            <span className="italic text-[#C2A87E]">y acero</span> grabados con precisión.
+            Piedras mecanizadas, <span className="italic text-[#C2A87E]">arte funerario</span> y cartelería exterior.
           </h1>
           <p
             className="np-entrada mt-7 max-w-lg text-[15px] leading-[1.7] text-[#A8A49C]"
             style={{ animationDelay: '180ms' }}
           >
-            Especialistas en placas de piedra natural mecanizadas en bajo relieve CNC con relleno epoxi liso para
-            exterior, y en grabado láser fibra MOPA sobre acero inoxidable, aluminio y frentes de tablero.
+            Grabado CNC en bajo relieve con pintura epoxi sobre granitos y mármoles seleccionados. Combinamos piedra
+            natural con apliques en acero inoxidable grabado con láser fibra MOPA, distanciadores y embellecedores.
           </p>
           <div className="np-entrada mt-10 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: '270ms' }}>
             <a
               href="#piedra"
               className="group inline-flex items-center justify-center gap-3 border border-[#F5F4F0] bg-[#F5F4F0] px-7 py-4 text-[12px] font-medium uppercase tracking-[0.14em] text-[#0E0E0D] transition-colors hover:bg-transparent hover:text-[#F5F4F0]"
             >
-              Mármoles y granitos
+              Configurar placa
               <Flecha />
             </a>
             <a
-              href="#metales"
+              href="#combinados"
               className="group inline-flex items-center justify-center gap-3 border border-white/25 px-7 py-4 text-[12px] font-medium uppercase tracking-[0.14em] text-[#F5F4F0] transition-colors hover:border-[#9A7B4F] hover:text-[#C2A87E]"
             >
-              Acero y láser MOPA
+              Ver combinados
               <Flecha />
             </a>
           </div>
         </div>
 
         <div className="np-entrada relative lg:col-span-6" style={{ animationDelay: '220ms' }}>
-          <div className="relative aspect-[4/3] overflow-hidden border border-white/15 bg-[#161614]">
-            <VideoFondo src={VIDEOS.hero} className="h-full w-full object-cover" respaldo={<GrabadoDemo />} />
-          </div>
-          <div className="mt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E8A82]">
-            <span>01 — CNC Fresa Diamantada</span>
-            <span>02 — Láser Fibra MOPA</span>
-          </div>
+          {VIDEOS.hero ? (
+            <div className="relative aspect-[4/3] overflow-hidden border border-white/15 bg-[#161614]">
+              <video
+                src={VIDEOS.hero}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                className="h-full w-full object-cover"
+              />
+            </div>
+          ) : (
+            <GaleriaReal />
+          )}
         </div>
       </div>
 
@@ -579,6 +665,65 @@ function Hero() {
   );
 }
 
+// Reemplaza la animación artificial por un reel editorial con tus fotografías reales
+function GaleriaReal() {
+  const [indice, setIndice] = useState(0);
+  const actual = GALERIA_PORTADA[indice];
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = window.setInterval(() => {
+      setIndice((prev) => (prev + 1) % GALERIA_PORTADA.length);
+    }, 4500);
+    return () => window.clearInterval(t);
+  }, []);
+
+  return (
+    <div>
+      <div className="relative aspect-[4/3] overflow-hidden border border-white/15 bg-[#161614]">
+        {GALERIA_PORTADA.map((item, i) => (
+          <img
+            key={item.src}
+            src={item.src}
+            alt={item.titulo}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+              i === indice ? 'np-ken-burns opacity-100' : 'opacity-0'
+            }`}
+          />
+        ))}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-6 pt-16">
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#C2A87E]">{actual.etiqueta}</p>
+          <p className="font-display mt-1 text-2xl font-normal text-[#F5F4F0]">{actual.titulo}</p>
+          <p className="mt-0.5 text-xs text-[#D4D0C8]">{actual.subtitulo}</p>
+        </div>
+      </div>
+
+      <div className="mt-3 flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          {GALERIA_PORTADA.map((item, i) => (
+            <button
+              key={item.src}
+              type="button"
+              onClick={() => setIndice(i)}
+              aria-label={`Ver ${item.titulo}`}
+              className="py-1.5"
+            >
+              <span
+                className={`block h-px transition-all duration-500 ${
+                  i === indice ? 'w-10 bg-[#C2A87E]' : 'w-4 bg-white/25 hover:bg-white/50'
+                }`}
+              />
+            </button>
+          ))}
+        </div>
+        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E8A82]">
+          {String(indice + 1).padStart(2, '0')} / {String(GALERIA_PORTADA.length).padStart(2, '0')}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function Marquesina() {
   return (
     <div className="np-marquesina-wrap relative overflow-hidden border-b border-[#E5E2DC] bg-white py-5">
@@ -601,19 +746,18 @@ function Marquesina() {
   );
 }
 
-/* ───────────────────────── 3. MÁRMOLES Y GRANITOS ───────────────────────── */
+/* ───────────────────────── 3. SELECTOR DE PIEDRAS Y COMBINADOS (10 OPCIONES) ───────────────────────── */
 
 function SeccionPiedra({
   onCotizar,
 }: {
-  onCotizar: (piedra: VariedadPiedra, medida: MedidaPiedra) => void;
+  onCotizar: (opcion: ClaveOpcion, medida: MedidaPiedra) => void;
 }) {
-  const [variedad, setVariedad] = useState<VariedadPiedra>('negroBrasil');
+  const [opcion, setOpcion] = useState<ClaveOpcion>('negroBrasil');
   const [medida, setMedida] = useState<MedidaPiedra>('30x40');
 
-  const actual = VARIEDADES_PIEDRA[variedad];
+  const actual = OPCIONES_SELECTOR[opcion];
   const dim = MEDIDAS_PIEDRA[medida];
-  const fotoVariedad = FOTOS[variedad];
 
   return (
     <section id="piedra" className="border-b border-[#E5E2DC] bg-[#F7F6F3] py-24 lg:py-28">
@@ -621,32 +765,37 @@ function SeccionPiedra({
         <Revelar className="lg:col-span-6">
           <EncabezadoSeccion
             indice="01"
-            antetitulo="Marmolería CNC"
-            titulo="Mármoles y granitos en bajo relieve"
-            texto="Producimos para cementerios parque, marmolerías, casas velatorias y proyectos arquitectónicos. Mecanizado con fresa de punta diamantada y relleno epoxi liso apto para exterior."
+            antetitulo="Marmolería CNC & Arte funerario"
+            titulo="Placas en piedra y opciones combinadas"
+            texto="Producimos lápidas, placas conmemorativas, señalética exterior y tercerización para marmolerías. Bajo relieve CNC con fresa diamantada y terminación en pintura epoxi."
           />
 
           <div className="mt-10">
             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E6B64]">
-              Material
+              Elegí el material o combinación (10 opciones)
             </p>
-            <div className="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="Variedades de piedra">
-              {(Object.keys(VARIEDADES_PIEDRA) as VariedadPiedra[]).map((k) => {
-                const activo = k === variedad;
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-2" role="tablist" aria-label="Materiales y combinaciones">
+              {(Object.keys(OPCIONES_SELECTOR) as ClaveOpcion[]).map((k) => {
+                const item = OPCIONES_SELECTOR[k];
+                const activo = k === opcion;
                 return (
                   <button
                     key={k}
                     type="button"
                     role="tab"
                     aria-selected={activo}
-                    onClick={() => setVariedad(k)}
-                    className={`border px-4 py-2.5 text-xs font-medium tracking-[0.04em] transition-colors ${
+                    onClick={() => setOpcion(k)}
+                    className={`flex items-center gap-3 border px-3.5 py-2.5 text-left text-xs font-medium transition-colors ${
                       activo
                         ? 'border-[#111110] bg-[#111110] text-[#F7F6F3]'
                         : 'border-[#D4D0C8] bg-white text-[#5C5A55] hover:border-[#111110] hover:text-[#111110]'
                     }`}
                   >
-                    {VARIEDADES_PIEDRA[k].etiqueta}
+                    <span
+                      className="h-3.5 w-3.5 shrink-0 border border-black/15"
+                      style={{ backgroundColor: item.colorMuestra }}
+                    />
+                    <span className="truncate">{item.etiqueta}</span>
                   </button>
                 );
               })}
@@ -657,7 +806,7 @@ function SeccionPiedra({
             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E6B64]">
               Medida estándar
             </p>
-            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4" role="radiogroup" aria-label="Medidas estándar de placa">
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5" role="radiogroup" aria-label="Medidas estándar">
               {(Object.keys(MEDIDAS_PIEDRA) as MedidaPiedra[]).map((m) => {
                 const activo = m === medida;
                 const info = MEDIDAS_PIEDRA[m];
@@ -668,14 +817,14 @@ function SeccionPiedra({
                     role="radio"
                     aria-checked={activo}
                     onClick={() => setMedida(m)}
-                    className={`border p-3 text-left transition-colors ${
+                    className={`border p-2.5 text-left transition-colors ${
                       activo
                         ? 'border-[#9A7B4F] bg-white text-[#111110] shadow-[inset_0_-2px_0_#9A7B4F]'
                         : 'border-[#D4D0C8] bg-transparent text-[#5C5A55] hover:border-[#111110]'
                     }`}
                   >
-                    <span className="block font-mono text-xs font-medium text-[#111110]">{info.etiqueta}</span>
-                    <span className="mt-1 block text-[11px] text-[#7A7770]">{info.subtitulo}</span>
+                    <span className="block font-mono text-[11px] font-medium text-[#111110]">{info.etiqueta}</span>
+                    <span className="mt-0.5 block text-[10px] text-[#7A7770]">{info.subtitulo}</span>
                   </button>
                 );
               })}
@@ -685,7 +834,7 @@ function SeccionPiedra({
             </p>
           </div>
 
-          <dl className="mt-10 divide-y divide-[#E5E2DC] border-y border-[#E5E2DC] text-sm">
+          <dl className="mt-9 divide-y divide-[#E5E2DC] border-y border-[#E5E2DC] text-sm">
             {FICHA_PIEDRA.map(([dato, valor]) => (
               <div key={dato} className="grid grid-cols-3 gap-4 py-3.5">
                 <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#6E6B64]">{dato}</dt>
@@ -696,8 +845,8 @@ function SeccionPiedra({
 
           <button
             type="button"
-            onClick={() => onCotizar(variedad, medida)}
-            className="group mt-10 inline-flex items-center gap-3 border border-[#111110] bg-[#111110] px-7 py-4 text-[12px] font-medium uppercase tracking-[0.14em] text-[#F7F6F3] transition-colors hover:bg-transparent hover:text-[#111110]"
+            onClick={() => onCotizar(opcion, medida)}
+            className="group mt-9 inline-flex items-center gap-3 border border-[#111110] bg-[#111110] px-7 py-4 text-[12px] font-medium uppercase tracking-[0.14em] text-[#F7F6F3] transition-colors hover:bg-transparent hover:text-[#111110]"
           >
             Cotizar {actual.etiqueta} ({dim.etiqueta})
             <Flecha />
@@ -713,12 +862,22 @@ function SeccionPiedra({
               </span>
             </div>
 
-            <div className={`group relative ${dim.proporcion} overflow-hidden bg-[#ECEAE4]`}>
+            <div className="group relative aspect-[4/3] overflow-hidden bg-[#ECEAE4]">
               <Foto
-                src={fotoVariedad}
-                alt={`Placa en ${actual.etiqueta} de ${dim.etiqueta}`}
+                src={actual.foto}
+                alt={`Referencia en ${actual.etiqueta}`}
                 className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                respaldo={<Muestra tipo={actual.muestra} medida={dim.etiqueta} />}
+                respaldo={
+                  <div
+                    className="flex h-full w-full flex-col items-center justify-center p-8 text-center text-white"
+                    style={{ backgroundColor: actual.colorMuestra }}
+                  >
+                    <span className="font-display text-4xl font-normal">{actual.etiqueta}</span>
+                    <span className="mt-2 font-mono text-[11px] uppercase tracking-[0.22em] opacity-80">
+                      {dim.etiqueta}
+                    </span>
+                  </div>
+                }
               />
             </div>
 
@@ -732,7 +891,40 @@ function SeccionPiedra({
   );
 }
 
-/* ───────────────────────── 4. CATÁLOGO ORDENADO ───────────────────────── */
+/* ───────────────────────── 4. COMBINADOS & EMBELLECEDORES ───────────────────────── */
+
+function SeccionCombinados() {
+  return (
+    <section id="combinados" className="bg-[#0E0E0D] py-24 text-[#F5F4F0] lg:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <Revelar>
+          <EncabezadoSeccion
+            oscuro
+            indice="02"
+            antetitulo="Línea combinada & herrajes"
+            titulo="Piedra natural con acero y embellecedores"
+            texto="Elevamos placas conmemorativas, lápidas y cartelería combinando granito o mármol con apliques en acero inoxidable grabado con láser MOPA, distanciadores torneados y accesorios de montaje."
+          />
+        </Revelar>
+
+        <div className="mt-16 grid gap-px border border-white/15 bg-white/15 sm:grid-cols-2 lg:grid-cols-3">
+          {SOLUCIONES_COMBINADAS.map((item) => (
+            <div key={item.numero} className="flex flex-col bg-[#141412] p-8 transition-colors hover:bg-[#191916]">
+              <span className="font-mono text-[11px] tracking-[0.18em] text-[#C2A87E]">{item.numero}</span>
+              <h3 className="font-display mt-4 text-2xl font-normal text-[#F5F4F0]">{item.titulo}</h3>
+              <p className="mt-3 flex-1 text-sm leading-relaxed text-[#9E9A92]">{item.texto}</p>
+              <p className="mt-6 border-t border-white/10 pt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#C2A87E]">
+                {item.detalle}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ───────────────────────── 5. CATÁLOGO DE 12 MATERIALES ───────────────────────── */
 
 function SeccionMateriales() {
   return (
@@ -740,117 +932,55 @@ function SeccionMateriales() {
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <Revelar>
           <EncabezadoSeccion
-            indice="02"
-            antetitulo="Catálogo"
-            titulo="Materiales ordenados por línea"
-            texto="Dos familias de producción bien separadas para elegir con claridad el acabado y la tecnología adecuada."
-          />
-        </Revelar>
-
-        <div className="mt-16">
-          <Revelar>
-            <div className="mb-8 flex flex-wrap items-baseline justify-between gap-4 border-b border-[#E5E2DC] pb-4">
-              <h3 className="font-display text-3xl font-normal text-[#111110]">Mármoles y granitos</h3>
-              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#9A7B4F]">
-                Línea 01 · CNC Bajo Relieve
-              </span>
-            </div>
-          </Revelar>
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {MATERIALES_PIEDRA.map((m, i) => (
-              <Revelar key={m.nombre} retraso={i * 80} className="h-full">
-                <TarjetaMaterial material={m} />
-              </Revelar>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-20">
-          <Revelar>
-            <div className="mb-8 flex flex-wrap items-baseline justify-between gap-4 border-b border-[#E5E2DC] pb-4">
-              <h3 className="font-display text-3xl font-normal text-[#111110]">Aceros y metales técnicos</h3>
-              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5C5A55]">
-                Línea 02 · Láser Fibra MOPA
-              </span>
-            </div>
-          </Revelar>
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {MATERIALES_ACERO.map((m, i) => (
-              <Revelar key={m.nombre} retraso={i * 80} className="h-full">
-                <TarjetaMaterial material={m} />
-              </Revelar>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function TarjetaMaterial({ material: m }: { material: MaterialItem }) {
-  return (
-    <article className="group flex h-full flex-col border border-[#E5E2DC] bg-[#F7F6F3] transition-colors duration-300 hover:border-[#111110]">
-      <div className="aspect-[4/3] overflow-hidden bg-[#ECEAE4]">
-        <Foto
-          src={m.foto}
-          alt={m.nombre}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-          respaldo={<Muestra tipo={m.muestra} />}
-        />
-      </div>
-      <div className="flex flex-1 flex-col p-6">
-        <h4 className="font-display text-2xl font-medium text-[#111110]">{m.nombre}</h4>
-        <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#9A7B4F]">{m.resultado}</p>
-        <p className="mt-4 flex-1 text-sm leading-relaxed text-[#5C5A55]">{m.descripcion}</p>
-        <p className="mt-6 border-t border-[#E5E2DC] pt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[#7A7770]">
-          {m.usos}
-        </p>
-      </div>
-    </article>
-  );
-}
-
-/* ───────────────────────── 5. ACERO Y METALES ───────────────────────── */
-
-function SeccionAceros() {
-  return (
-    <section id="metales" className="border-y border-[#E5E2DC] bg-[#F7F6F3] py-24 lg:py-28">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-5 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <Revelar className="lg:col-span-6">
-          <EncabezadoSeccion
             indice="03"
-            antetitulo="Metales y láser"
-            titulo="Acero inoxidable y frentes de tablero"
-            texto="Marcamos AISI 304 y 316L mediante recocido negro en frío (sin bajo relieve), oxidación en color o surco profundo. También mecanizamos y rotulamos frentes de tablero en aluminio anodizado y chapa pintada en la misma pieza."
+            antetitulo="Catálogo técnico"
+            titulo="12 materiales para piedra, arte funerario y cartelería"
+            texto="Trabajamos piedras nacionales e importadas junto con aceros inoxidables y metales aptos para exterior y combinación."
           />
-          <dl className="mt-10 divide-y divide-[#E5E2DC] border-y border-[#E5E2DC] text-sm">
-            {FICHA_ACEROS.map(([dato, valor]) => (
-              <div key={dato} className="grid grid-cols-3 gap-4 py-3.5">
-                <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#6E6B64]">{dato}</dt>
-                <dd className="col-span-2 text-[#111110]">{valor}</dd>
-              </div>
-            ))}
-          </dl>
-          <a
-            href="#cotizar"
-            className="group mt-10 inline-flex items-center gap-3 border border-[#111110] bg-[#111110] px-7 py-4 text-[12px] font-medium uppercase tracking-[0.14em] text-[#F7F6F3] transition-colors hover:bg-transparent hover:text-[#111110]"
-          >
-            Cotizar trabajo en acero
-            <Flecha />
-          </a>
         </Revelar>
 
-        <Revelar retraso={120} className="lg:col-span-6">
-          <div className="space-y-4">
-            <div className="aspect-[4/3] overflow-hidden border border-[#DCD8D0] bg-[#161614]">
-              <PanelFrente />
-            </div>
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#6E6B64]">
-              <span>Simulador interactivo de frente de tablero</span>
-              <span>Probá los pulsadores</span>
-            </div>
-          </div>
-        </Revelar>
+        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {CATALOGO_MATERIALES.map((m, i) => (
+            <Revelar key={m.nombre} retraso={(i % 3) * 70} className="h-full">
+              <article className="group flex h-full flex-col border border-[#E5E2DC] bg-[#F7F6F3] transition-colors duration-300 hover:border-[#111110]">
+                {m.foto ? (
+                  <div className="aspect-[16/10] overflow-hidden bg-[#ECEAE4]">
+                    <img
+                      src={m.foto}
+                      alt={m.nombre}
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                    />
+                  </div>
+                ) : (
+                  <div
+                    className="flex aspect-[16/10] items-end justify-between p-5"
+                    style={{
+                      background: `linear-gradient(155deg, ${m.muestra} 0%, #141312 135%)`,
+                    }}
+                  >
+                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/75">
+                      Muestra referencial
+                    </span>
+                    <span className="h-5 w-5 border border-white/30" style={{ backgroundColor: m.muestra }} />
+                  </div>
+                )}
+
+                <div className="flex flex-1 flex-col p-6">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9A7B4F]">
+                      {m.categoria}
+                    </span>
+                  </div>
+                  <h3 className="font-display mt-2 text-2xl font-medium text-[#111110]">{m.nombre}</h3>
+                  <p className="mt-1.5 text-sm text-[#5C5A55]">{m.acabado}</p>
+                  <p className="mt-5 border-t border-[#E5E2DC] pt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[#7A7770]">
+                    {m.uso}
+                  </p>
+                </div>
+              </article>
+            </Revelar>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -860,19 +990,19 @@ function SeccionAceros() {
 
 function SeccionServicios() {
   return (
-    <section id="servicios" className="bg-white py-24 lg:py-28">
+    <section id="servicios" className="border-t border-[#E5E2DC] bg-[#F7F6F3] py-24 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <Revelar>
           <EncabezadoSeccion
             indice="04"
             antetitulo="Capacidades"
-            titulo="Ingeniería aplicada a piedra y metal"
-            texto="Dos líneas de proceso independientes en el mismo taller, con control directo sobre plazos y terminación."
+            titulo="Qué hacemos en nuestro taller"
+            texto="Dos líneas coordinadas en Pilar para entregar piezas en piedra, acero y conjuntos combinados sin intermediarios."
           />
         </Revelar>
         <div className="mt-16 grid gap-14 lg:grid-cols-2">
-          <GrupoServicios titulo="Mármoles y granitos" nota="Fresa diamantada CNC" items={SERVICIOS_PIEDRA} />
-          <GrupoServicios titulo="Acero y metales" nota="Láser fibra MOPA" items={SERVICIOS_ACERO} />
+          <GrupoServicios titulo="Piedra mecanizada y arte funerario" nota="CNC · Pintura epoxi" items={SERVICIOS_PIEDRA} />
+          <GrupoServicios titulo="Acero, combinados y embellecedores" nota="Láser fibra MOPA" items={SERVICIOS_METAL} />
         </div>
       </div>
     </section>
@@ -891,7 +1021,7 @@ function GrupoServicios({
   return (
     <div>
       <Revelar>
-        <div className="flex items-baseline justify-between gap-4 border-b border-[#111110] pb-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#111110] pb-4">
           <h3 className="font-display text-3xl font-normal text-[#111110]">{titulo}</h3>
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#9A7B4F]">{nota}</span>
         </div>
@@ -919,14 +1049,14 @@ function GrupoServicios({
 
 function SeccionIndustrias() {
   return (
-    <section id="industrias" className="border-t border-[#E5E2DC] bg-[#F7F6F3] py-24 lg:py-28">
+    <section id="industrias" className="border-t border-[#E5E2DC] bg-white py-24 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <Revelar>
           <EncabezadoSeccion indice="05" antetitulo="Sectores" titulo="A quiénes proveemos" />
         </Revelar>
         <div className="mt-14 grid gap-px border border-[#E5E2DC] bg-[#E5E2DC] sm:grid-cols-2 lg:grid-cols-3">
           {INDUSTRIAS.map((ind, i) => (
-            <div key={ind.titulo} className="bg-white p-8 transition-colors hover:bg-[#FAF9F6]">
+            <div key={ind.titulo} className="bg-[#FAF9F6] p-8 transition-colors hover:bg-white">
               <span className="font-mono text-[11px] text-[#9A7B4F]">{String(i + 1).padStart(2, '0')}</span>
               <h3 className="font-display mt-3 text-2xl font-medium text-[#111110]">{ind.titulo}</h3>
               <p className="mt-3 text-sm leading-relaxed text-[#5C5A55]">{ind.texto}</p>
@@ -975,7 +1105,7 @@ function SeccionCotizacion({
   const [errorEnvio, setErrorEnvio] = useState('');
   const [arrastrando, setArrastrando] = useState(false);
   const [avisoArchivos, setAvisoArchivos] = useState('');
-  const [servicio, setServicio] = useState('Grabado y mecanizado CNC en piedra');
+  const [servicio, setServicio] = useState('Piedras mecanizadas (CNC)');
   const [material, setMaterial] = useState('');
   const [mensaje, setMensaje] = useState('');
   const inputArchivosRef = useRef<HTMLInputElement>(null);
@@ -1021,7 +1151,7 @@ function SeccionCotizacion({
       }
 
       form.reset();
-      setServicio('Grabado y mecanizado CNC en piedra');
+      setServicio('Piedras mecanizadas (CNC)');
       setMaterial('');
       setMensaje('');
       setArchivos(null);
@@ -1078,7 +1208,7 @@ function SeccionCotizacion({
             indice="07"
             antetitulo="Presupuestos"
             titulo="Solicitá tu cotización"
-            texto="Adjuntá tu plano o indicanos el texto, la medida y el material deseado."
+            texto="Adjuntá tu plano o indicanos el texto, la medida, el tipo de piedra o acero y si lleva embellecedores."
           />
           <div className="mt-10 divide-y divide-[#E5E2DC] border-y border-[#E5E2DC] text-sm">
             <ContactoItem titulo="WhatsApp">
@@ -1143,7 +1273,7 @@ function SeccionCotizacion({
                   </div>
                   <div>
                     <label htmlFor="f-cargo" className={CLASE_ETIQUETA}>Cargo / área</label>
-                    <input type="text" id="f-cargo" name="cargo" maxLength={120} placeholder="Compras, Ingeniería, Marmolería" className={CLASE_CAMPO} />
+                    <input type="text" id="f-cargo" name="cargo" maxLength={120} placeholder="Compras, Marmolería, Arquitectura" className={CLASE_CAMPO} />
                   </div>
                   <div>
                     <label htmlFor="f-email" className={CLASE_ETIQUETA}>Correo electrónico *</label>
@@ -1163,21 +1293,21 @@ function SeccionCotizacion({
                   <div>
                     <label htmlFor="f-servicio" className={CLASE_ETIQUETA}>Servicio *</label>
                     <select id="f-servicio" name="servicio" required value={servicio} onChange={(e) => setServicio(e.target.value)} className={CLASE_CAMPO}>
-                      <option value="Grabado y mecanizado CNC en piedra">Mármoles y granitos (CNC)</option>
-                      <option value="Industria funeraria (piedra y acero)">Industria funeraria</option>
-                      <option value="Grabado láser en acero inoxidable">Grabado láser en acero</option>
-                      <option value="Frentes de tablero">Frentes de tablero</option>
-                      <option value="Fabricación integral (corte, plegado, torneado, pintura)">Fabricación integral</option>
+                      <option value="Piedras mecanizadas (CNC)">Piedras mecanizadas (CNC)</option>
+                      <option value="Arte funerario y lápidas">Arte funerario y lápidas</option>
+                      <option value="Cartelería y señalética en piedra">Cartelería y señalética en piedra</option>
+                      <option value="Combinado piedra + acero / embellecedores">Combinado piedra + acero / embellecedores</option>
+                      <option value="Grabado láser en acero inoxidable">Grabado láser en acero inoxidable</option>
                       <option value="Otro">Otro</option>
                     </select>
                   </div>
                   <div>
                     <label htmlFor="f-material" className={CLASE_ETIQUETA}>Material y medida</label>
-                    <input type="text" id="f-material" name="material" maxLength={160} value={material} onChange={(e) => setMaterial(e.target.value)} placeholder="Negro Brasil 30×40 / AISI 304" className={CLASE_CAMPO} />
+                    <input type="text" id="f-material" name="material" maxLength={160} value={material} onChange={(e) => setMaterial(e.target.value)} placeholder="Negro Brasil 30×40 / Carrara" className={CLASE_CAMPO} />
                   </div>
                   <div>
                     <label htmlFor="f-cantidad" className={CLASE_ETIQUETA}>Cantidad estimada</label>
-                    <input type="text" id="f-cantidad" name="cantidad" maxLength={160} placeholder="1 placa / 50 piezas" className={CLASE_CAMPO} />
+                    <input type="text" id="f-cantidad" name="cantidad" maxLength={160} placeholder="1 placa / 50 unidades" className={CLASE_CAMPO} />
                   </div>
                 </div>
 
@@ -1234,7 +1364,7 @@ function SeccionCotizacion({
                 </div>
 
                 <div>
-                  <label htmlFor="f-mensaje" className={CLASE_ETIQUETA}>Especificaciones o texto a grabar</label>
+                  <label htmlFor="f-mensaje" className={CLASE_ETIQUETA}>Texto a grabar, pintura epoxi o embellecedores</label>
                   <textarea
                     id="f-mensaje"
                     name="mensaje"
@@ -1242,7 +1372,7 @@ function SeccionCotizacion({
                     maxLength={5000}
                     value={mensaje}
                     onChange={(e) => setMensaje(e.target.value)}
-                    placeholder="Detallá texto, color de relleno, medidas o requerimientos técnicos..."
+                    placeholder="Detallá texto, color de pintura epoxi, apliques metálicos, distanciadores o medidas..."
                     className={CLASE_CAMPO}
                   />
                 </div>
@@ -1284,7 +1414,7 @@ function PiePagina() {
         <div>
           <Logo claro />
           <p className="mt-5 text-xs leading-relaxed">
-            Marmolería CNC en bajo relieve y grabado láser fibra MOPA en acero y metales.
+            Piedras mecanizadas en bajo relieve CNC, arte funerario, cartelería en piedra y combinaciones en acero inoxidable.
           </p>
           <p className="mt-4 font-mono text-[11px] text-[#C2A87E]">CUIT 30-71924978-3</p>
         </div>
@@ -1346,13 +1476,8 @@ function Logo({ claro = false }: { claro?: boolean }) {
           }
         />
       </span>
-      <span className="leading-tight">
-        <span className={`block text-[12px] font-semibold uppercase tracking-[0.2em] ${claro ? 'text-[#F5F4F0]' : 'text-[#111110]'}`}>
-          NP Solutions
-        </span>
-        <span className={`block font-mono text-[9px] uppercase tracking-[0.2em] ${claro ? 'text-[#8E8A82]' : 'text-[#6E6B64]'}`}>
-          Piedra · Acero
-        </span>
+      <span className={`text-[13px] font-semibold uppercase tracking-[0.22em] ${claro ? 'text-[#F5F4F0]' : 'text-[#111110]'}`}>
+        NP Solutions
       </span>
     </a>
   );
@@ -1487,316 +1612,6 @@ function Foto({ src, alt, className, respaldo }: { src: string; alt: string; cla
   return <img ref={ref} src={src} alt={alt} onError={() => setFallo(true)} className={className} />;
 }
 
-function VideoFondo({ src, className, respaldo }: { src: string; className?: string; respaldo: ReactNode }) {
-  const [fallo, setFallo] = useState(false);
-  const ref = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const video = ref.current;
-    if (!video) return;
-    if (video.error) { setFallo(true); return; }
-    video.muted = true;
-    video.play().catch(() => {});
-  }, [src]);
-
-  if (!src || fallo) return <>{respaldo}</>;
-  return <video ref={ref} src={src} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" onError={() => setFallo(true)} className={className} />;
-}
-
-const FONDO_INOX: CSSProperties = {
-  backgroundImage:
-    'repeating-linear-gradient(90deg, rgba(255,255,255,0.09) 0px, rgba(255,255,255,0.09) 1px, rgba(0,0,0,0.03) 1px, rgba(0,0,0,0.03) 3px), linear-gradient(160deg, #e4e4e2 0%, #adaca8 45%, #d6d5d1 100%)',
-};
-const FONDO_ANODIZADO: CSSProperties = {
-  backgroundImage: 'linear-gradient(150deg, #272725 0%, #141413 55%, #1e1e1c 100%)',
-};
-const FONDO_GRANITO: CSSProperties = {
-  backgroundColor: '#161513',
-  backgroundImage:
-    'radial-gradient(rgba(255,255,255,0.18) 0.8px, transparent 1.3px), radial-gradient(rgba(194,168,126,0.1) 1px, transparent 1.7px), linear-gradient(150deg, #23211e, #0e0d0c)',
-  backgroundSize: '10px 10px, 19px 19px, 100% 100%',
-};
-const FONDO_CARRARA: CSSProperties = {
-  backgroundColor: '#f5f4f0',
-  backgroundImage:
-    'linear-gradient(125deg, transparent 22%, rgba(120,116,108,0.16) 25%, transparent 28%), linear-gradient(142deg, transparent 54%, rgba(92,90,85,0.12) 57%, transparent 60%), linear-gradient(160deg, #faf9f6 0%, #e7e5de 100%)',
-};
-const FONDO_GRIS_MARA: CSSProperties = {
-  backgroundColor: '#5c5954',
-  backgroundImage:
-    'radial-gradient(rgba(255,255,255,0.28) 0.9px, transparent 1.4px), radial-gradient(rgba(20,19,17,0.34) 1.1px, transparent 1.8px), linear-gradient(150deg, #75726b, #45433f)',
-  backgroundSize: '8px 8px, 15px 15px, 100% 100%',
-};
-
-const GRABADOS: Array<{
-  modo: 'cnc' | 'laser';
-  etiqueta: string;
-  material: string;
-  texto: string;
-  detalle: string;
-  fondo: CSSProperties;
-  claseTexto: string;
-  claseDetalle: string;
-}> = [
-  {
-    modo: 'cnc',
-    etiqueta: 'CNC · FRESA DIAMANTADA',
-    material: 'NEGRO BRASIL',
-    texto: 'In memoriam',
-    detalle: '1948 — 2026 · BAJO RELIEVE EPOXI',
-    fondo: FONDO_GRANITO,
-    claseTexto: 'font-display italic text-[#F5F4F0]',
-    claseDetalle: 'text-[#C2A87E]',
-  },
-  {
-    modo: 'cnc',
-    etiqueta: 'CNC · FRESA DIAMANTADA',
-    material: 'MÁRMOL CARRARA',
-    texto: 'NP SOLUTIONS',
-    detalle: '30 × 40 CM · BAJO RELIEVE LISO',
-    fondo: FONDO_CARRARA,
-    claseTexto: 'font-display tracking-[0.14em] text-[#111110]',
-    claseDetalle: 'text-[#5C5A55]',
-  },
-  {
-    modo: 'laser',
-    etiqueta: 'LÁSER FIBRA MOPA',
-    material: 'AISI 304',
-    texto: 'AISI 304',
-    detalle: 'S/N 0417-26 · RECOCIDO NEGRO',
-    fondo: FONDO_INOX,
-    claseTexto: 'font-mono text-[#111110]',
-    claseDetalle: 'text-[#3F3E3A]',
-  },
-  {
-    modo: 'cnc',
-    etiqueta: 'CNC · FRESA DIAMANTADA',
-    material: 'GRIS MARA',
-    texto: 'SECTOR NORTE',
-    detalle: '40 × 60 CM · SEÑALÉTICA EXTERIOR',
-    fondo: FONDO_GRIS_MARA,
-    claseTexto: 'font-mono text-[#F5F4F0]',
-    claseDetalle: 'text-[#E5E2DC]',
-  },
-];
-
-const POLVO_PIEDRA: CSSProperties[] = [
-  ['-14px', '-10px', '0ms'],
-  ['12px', '-12px', '140ms'],
-  ['-16px', '6px', '260ms'],
-  ['16px', '8px', '340ms'],
-  ['0px', '14px', '200ms'],
-].map(([cx, cy, retraso]) => ({ '--cx': cx, '--cy': cy, animationDelay: retraso }) as CSSProperties);
-
-function GrabadoDemo() {
-  const [paso, setPaso] = useState(0);
-  const indice = paso % GRABADOS.length;
-  const g = GRABADOS[indice];
-  const esCNC = g.modo === 'cnc';
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = window.setTimeout(() => setPaso((p) => p + 1), DURACION_CICLO);
-    return () => window.clearTimeout(t);
-  }, [paso]);
-
-  return (
-    <div className="relative h-full w-full select-none overflow-hidden">
-      {GRABADOS.map((s, i) => (
-        <div
-          key={`${s.material}-${s.texto}`}
-          aria-hidden="true"
-          className="absolute inset-0 transition-opacity duration-700"
-          style={{ ...s.fondo, opacity: i === indice ? 1 : 0 }}
-        />
-      ))}
-
-      <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between bg-[#0E0E0D]/80 px-4 py-2.5 font-mono text-[10px] tracking-[0.18em] text-[#C2A87E] backdrop-blur-sm">
-        <span>{g.etiqueta}</span>
-        <span className="text-[#D4D0C8]">{g.material}</span>
-      </div>
-
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
-        <div key={`t${paso}`} className="relative">
-          <span className={`np-grabado block whitespace-nowrap text-3xl font-medium sm:text-5xl ${g.claseTexto}`}>
-            {g.texto}
-          </span>
-          <span className="np-cabezal" aria-hidden="true">
-            {esCNC ? (
-              <>
-                <span className="np-husillo">
-                  <span className="np-husillo-cuerpo" />
-                  <span className="np-husillo-cuello" />
-                  <span className="np-husillo-porta" />
-                  <span className="np-fresa-diamante" />
-                </span>
-                {POLVO_PIEDRA.map((estilo, i) => (
-                  <span key={i} className="np-polvo" style={estilo} />
-                ))}
-              </>
-            ) : (
-              <>
-                <span className="np-haz" />
-                <span className="np-punto" />
-              </>
-            )}
-          </span>
-        </div>
-        <span key={`d${paso}`} className={`np-detalle font-mono text-[10px] tracking-[0.26em] ${g.claseDetalle}`}>
-          {g.detalle}
-        </span>
-      </div>
-
-      <div className="absolute inset-x-0 bottom-0 z-10 bg-[#0E0E0D]/80 px-4 pb-3 pt-2.5 backdrop-blur-sm">
-        <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.18em] text-[#D4D0C8]">
-          <span>{esCNC ? 'MECANIZANDO' : 'MARCANDO'}</span>
-          <div className="flex items-center gap-1.5">
-            {GRABADOS.map((s, i) => (
-              <button
-                key={`${s.material}-${i}`}
-                type="button"
-                onClick={() => setPaso(i)}
-                aria-label={`Ver ${s.material}`}
-                className="p-1"
-              >
-                <span className={`block h-1 transition-all duration-300 ${i === indice ? 'w-6 bg-[#C2A87E]' : 'w-2 bg-white/25'}`} />
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="mt-1.5 h-px overflow-hidden bg-white/10">
-          <div key={`p${paso}`} className="np-progreso h-full bg-[#C2A87E]" style={{ animationDuration: `${DURACION_CICLO}ms` }} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Muestra({ tipo, medida }: { tipo: TipoMuestra; medida?: string }) {
-  const base = 'relative flex h-full w-full flex-col items-center justify-center gap-3 overflow-hidden p-6 text-center';
-  if (tipo === 'inox') {
-    return (
-      <div className={base} style={FONDO_INOX}>
-        <span className="font-mono text-2xl font-medium tracking-[0.16em] text-[#111110]">AISI 304</span>
-        <span className="font-mono text-[11px] tracking-[0.24em] text-[#3F3E3A]">S/N 0417-26</span>
-      </div>
-    );
-  }
-  if (tipo === 'color') {
-    return (
-      <div className={base} style={FONDO_INOX}>
-        <span className="font-mono text-xl font-medium tracking-[0.16em] text-[#111110]">GRABADO COLOR</span>
-        <span className="font-mono text-[10px] tracking-[0.2em] text-[#3F3E3A]">OXIDACIÓN CONTROLADA</span>
-      </div>
-    );
-  }
-  if (tipo === 'anodizado') {
-    return (
-      <div className={base} style={FONDO_ANODIZADO}>
-        <span className="font-mono text-xl font-medium tracking-[0.16em] text-[#F5F4F0]">Q1 · ARRANQUE</span>
-        <span className="font-mono text-[10px] tracking-[0.22em] text-[#9E9A92]">ALUMINIO ANODIZADO</span>
-      </div>
-    );
-  }
-  if (tipo === 'carrara') {
-    return (
-      <div className={base} style={FONDO_CARRARA}>
-        <span className="font-display text-3xl font-medium tracking-[0.12em] text-[#111110]">NP SOLUTIONS</span>
-        <span className="font-mono text-[10px] tracking-[0.24em] text-[#5C5A55]">
-          {medida ? `MÁRMOL CARRARA · ${medida}` : 'MÁRMOL CARRARA'}
-        </span>
-      </div>
-    );
-  }
-  if (tipo === 'grisMara') {
-    return (
-      <div className={base} style={FONDO_GRIS_MARA}>
-        <span className="font-mono text-xl font-medium tracking-[0.18em] text-[#F5F4F0]">SECTOR NORTE</span>
-        <span className="font-mono text-[10px] tracking-[0.22em] text-[#E5E2DC]">
-          {medida ? `GRIS MARA · ${medida}` : 'GRANITO GRIS MARA'}
-        </span>
-      </div>
-    );
-  }
-  return (
-    <div className={base} style={FONDO_GRANITO}>
-      <span className="font-display text-4xl italic text-[#F5F4F0]">In memoriam</span>
-      <span className="font-mono text-xs tracking-[0.3em] text-[#C2A87E]">
-        {medida ? `1948 — 2026 · ${medida}` : '1948 — 2026'}
-      </span>
-    </div>
-  );
-}
-
-function PanelFrente() {
-  const [estado, setEstado] = useState<EstadoTablero>('detenido');
-  const [modo, setModo] = useState<'AUTO' | 'MANUAL'>('AUTO');
-  const [reset, setReset] = useState(false);
-
-  useEffect(() => {
-    if (!reset) return;
-    const t = window.setTimeout(() => setReset(false), 450);
-    return () => window.clearTimeout(t);
-  }, [reset]);
-
-  function pulsar(boton: Orificio) {
-    if (boton === 'MARCHA' && estado !== 'alarma') setEstado('marcha');
-    if (boton === 'PARADA' && estado !== 'alarma') setEstado('detenido');
-    if (boton === 'ALARMA') setEstado('alarma');
-    if (boton === 'AUTO' || boton === 'MANUAL') setModo(boton);
-    if (boton === 'RESET') {
-      setReset(true);
-      if (estado === 'alarma') setEstado('detenido');
-    }
-  }
-
-  const activos: Record<Orificio, boolean> = {
-    MARCHA: estado === 'marcha',
-    PARADA: estado === 'detenido',
-    RESET: reset,
-    AUTO: modo === 'AUTO',
-    MANUAL: modo === 'MANUAL',
-    ALARMA: estado === 'alarma',
-  };
-
-  const linea1 =
-    estado === 'marcha' ? 'BOMBA 1 · EN MARCHA' : estado === 'alarma' ? 'ALARMA ACTIVA' : 'BOMBA 1 · DETENIDA';
-  const linea2 = estado === 'alarma' ? 'PULSE RESET' : `MODO ${modo}`;
-
-  return (
-    <div className="relative flex h-full w-full flex-col justify-center gap-8 p-8 sm:p-10" style={FONDO_ANODIZADO}>
-      <div className="mx-auto w-full max-w-xs">
-        <div className="mb-2 text-center font-mono text-[9px] uppercase tracking-[0.28em] text-[#8E8A82]">Display</div>
-        <div role="status" aria-live="polite" className="flex h-16 flex-col justify-center border border-white/15 bg-[#0B0B0A] px-4 font-mono text-[11px] tracking-[0.14em]">
-          <span className={estado === 'alarma' ? 'text-[#C2A87E]' : 'text-[#F5F4F0]'}>{linea1}</span>
-          <span className="mt-1 text-[#7A7770]">{linea2}</span>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-3 gap-y-6">
-        {ORIFICIOS.map((t) => {
-          const on = activos[t];
-          return (
-            <div key={t} className="flex flex-col items-center gap-2.5">
-              <span className="font-mono text-[9px] tracking-[0.2em] text-[#DCD8D0]">{t}</span>
-              <button
-                type="button"
-                onClick={() => pulsar(t)}
-                aria-label={`Pulsador ${t.toLowerCase()}`}
-                className={`h-9 w-9 cursor-pointer rounded-full border transition-all active:scale-90 ${
-                  on
-                    ? 'border-[#C2A87E] bg-[#C2A87E]/25 shadow-[0_0_16px_rgba(194,168,126,0.35)]'
-                    : 'border-white/20 bg-[#0B0B0A] hover:border-white/50'
-                }`}
-              />
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 function WhatsAppWidget() {
   const [abierto, setAbierto] = useState(false);
   const [mensaje, setMensaje] = useState('Hola NP Solutions, quiero cotizar una placa.');
@@ -1826,7 +1641,7 @@ function WhatsAppWidget() {
           </div>
           <div className="space-y-4 p-5">
             <p className="text-xs leading-relaxed text-[#5C5A55]">
-              Contanos qué trabajo en piedra o acero necesitás y te respondemos por WhatsApp.
+              Contanos qué trabajo en piedra, acero o combinado necesitás y te respondemos por WhatsApp.
             </p>
             <textarea
               rows={3}
@@ -1881,53 +1696,25 @@ const ESTILOS = `
 .font-mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 .np-pagina section[id] { scroll-margin-top: 72px; }
 
-.np-textura-obsidiana {
-  background-image:
-    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1.5px),
-    linear-gradient(160deg, rgba(28, 26, 23, 0.8), rgba(10, 10, 9, 0.98));
-  background-size: 20px 20px, 100% 100%;
-}
-
 .np-entrada { animation: np-entrada 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes np-entrada { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
 .np-revelar { opacity: 0; transform: translateY(20px); transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .np-revelar.np-visible { opacity: 1; transform: none; }
 
+.np-ken-burns { animation: np-kb 6s ease-out both; }
+@keyframes np-kb { from { transform: scale(1.06); } to { transform: scale(1); } }
+
 .np-marquesina-wrap {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
-.np-marquesina { animation: np-marquesina 50s linear infinite; }
+.np-marquesina { animation: np-marquesina 52s linear infinite; }
 .np-marquesina-wrap:hover .np-marquesina { animation-play-state: paused; }
 @keyframes np-marquesina { to { transform: translateX(-50%); } }
-
-/* Simulación portada */
-.np-grabado { animation: np-grabar 2.5s linear both; }
-@keyframes np-grabar { 0% { clip-path: inset(0 100% 0 0); } 86%, 100% { clip-path: inset(0 0 0 0); } }
-.np-cabezal { position: absolute; top: 0; bottom: 0; left: 0; width: 0; pointer-events: none; animation: np-cabezal 2.5s linear both; }
-@keyframes np-cabezal { 0% { left: 0; opacity: 1; } 86% { left: 100%; opacity: 1; } 100% { left: 100%; opacity: 0; } }
-
-.np-husillo { position: absolute; bottom: 50%; left: 0; display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55)); }
-.np-husillo-cuerpo { width: 26px; height: 108px; background: linear-gradient(90deg, #3a3a38 0%, #cfcec9 35%, #666560 68%, #222220 100%); border: 1px solid rgba(255,255,255,0.16); }
-.np-husillo-cuello { width: 18px; height: 12px; background: linear-gradient(90deg, #1b1b19 0%, #a5a49f 42%, #2b2b28 100%); }
-.np-husillo-porta { width: 12px; height: 11px; clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%); background: linear-gradient(90deg, #555450, #ecebe6 45%, #3c3b38); }
-.np-fresa-diamante { width: 5px; height: 22px; clip-path: polygon(20% 0, 80% 0, 100% 72%, 50% 100%, 0 72%); background: repeating-linear-gradient(-45deg, #d4d3ce 0px, #ffffff 2px, #6e6d68 4px); animation: np-girar 0.14s linear infinite; }
-@keyframes np-girar { 50% { filter: brightness(1.3); transform: scaleX(0.88); } }
-.np-polvo { position: absolute; top: 50%; left: 0; width: 2.5px; height: 2.5px; border-radius: 9999px; background: #e8e6e1; animation: np-polvo 0.7s ease-out infinite; }
-@keyframes np-polvo { 0% { transform: translate(0, 0); opacity: 0.85; } 100% { transform: translate(var(--cx), var(--cy)) scale(0.4); opacity: 0; } }
-
-.np-haz { position: absolute; bottom: 50%; left: -1px; width: 1.5px; height: 500px; background: linear-gradient(to top, #f5f4f0, rgba(194, 168, 126, 0.55) 30%, transparent); }
-.np-punto { position: absolute; top: 50%; left: 0; width: 10px; height: 10px; border-radius: 9999px; transform: translate(-50%, -50%); background: radial-gradient(circle, #fff 0 30%, #c2a87e 55%, transparent 75%); }
-
-.np-detalle { animation: np-aparecer 0.5s ease 2.15s both; }
-@keyframes np-aparecer { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
-.np-progreso { transform-origin: left; animation: np-progreso linear both; }
-@keyframes np-progreso { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 @media (prefers-reduced-motion: reduce) {
   .np-pagina *, .np-pagina *::before, .np-pagina *::after { animation: none !important; transition: none !important; }
   .np-revelar { opacity: 1; transform: none; }
-  .np-cabezal { display: none; }
 }
 `;
