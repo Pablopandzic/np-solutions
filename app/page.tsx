@@ -16,25 +16,27 @@ const LIMITE_BYTES = LIMITE_MB * 1024 * 1024;
 const EXTENSIONES = ['.pdf', '.dxf', '.dwg', '.step', '.stp', '.png', '.jpg', '.jpeg'];
 
 const LOGO = '/logo-np.png';
+const VIDEOS = { hero: '' };
 
 /*
-- Fotos en public/fotos/
-- Las 13 imágenes listas para usar en tu proyecto.
+- Fotos reales en public/fotos/
+- Las 6 que ya subiste se usan directo en la portada, el selector y el catálogo.
+- Si más adelante sumás fotos específicas de otros granitos o combinados, completá la ruta acá.
  */
 const FOTOS = {
   negroBrasil: '/fotos/negro-brasil.jpg',
   carrara: '/fotos/carrara.jpg',
   grisMara: '/fotos/gris-mara.jpg',
-  negroBoreal: '/fotos/negro-boreal.jpg',
-  rojoDragon: '/fotos/rojo-dragon.jpg',
-  rosaSalto: '/fotos/rosa-salto.jpg',
-  travertino: '/fotos/travertino.jpg',
-  basalto: '/fotos/basalto.jpg',
   inox: '/fotos/inox.jpg',
   color: '/fotos/color.jpg',
   anodizado: '/fotos/anodizado.jpg',
-  combinadoInox: '/fotos/combinado-inox.jpg',
-  combinadoEmbellecedores: '/fotos/combinado-embellecedores.jpg',
+  negroBoreal: '',
+  rojoDragon: '',
+  rosaSalto: '',
+  travertino: '',
+  basalto: '',
+  combinadoInox: '',
+  bronceLaton: '',
 };
 
 type EstadoEnvio = 'idle' | 'enviando' | 'ok' | 'error';
@@ -50,11 +52,11 @@ type ClaveOpcion =
   | 'travertino'
   | 'basalto'
   | 'combInox'
-  | 'combEmbellecedores';
+  | 'combEmbellecedor';
 
 const ENLACES: Array<{ href: string; texto: string; soloMovil?: boolean }> = [
   { href: '#piedra', texto: 'Piedra' },
-  { href: '#combinados', texto: 'Placas Combinadas' },
+  { href: '#combinados', texto: 'Combinados' },
   { href: '#materiales', texto: 'Materiales' },
   { href: '#servicios', texto: 'Capacidades' },
   { href: '#industrias', texto: 'Sectores' },
@@ -72,10 +74,10 @@ const DATOS_CLAVE: Array<{
   prefijo?: string;
   sufijo?: string;
 }> = [
-  { valor: 'Piedra & Acero', texto: 'Mecanizado CNC en piedra natural y grabado láser MOPA' },
-  { prefijo: '±', numero: 0.1, desde: 2, decimales: 1, sufijo: ' mm', texto: 'Precisión en fresado CNC y corte' },
-  { valor: 'Pintura Epoxi', texto: 'Terminación de alta adherencia para intemperie' },
-  { valor: 'Pilar, AR', texto: 'Taller propio con entregas y envíos nacionales' },
+  { valor: 'Piedra & Acero', texto: 'Mecanizado CNC en piedra natural y láser fibra MOPA' },
+  { prefijo: '±', numero: 0.1, desde: 2, decimales: 1, sufijo: ' mm', texto: 'Tolerancia en grabado y perforado CNC' },
+  { valor: 'Pintura epoxi', texto: 'Terminación exterior de alta adherencia y contraste' },
+  { valor: 'Pilar, AR', texto: 'Taller propio · Envíos a todo el país' },
 ];
 
 const GALERIA_PORTADA: Array<{
@@ -86,33 +88,33 @@ const GALERIA_PORTADA: Array<{
 }> = [
   {
     src: FOTOS.negroBrasil,
-    etiqueta: '01 / Arte Funerario & Homenajes',
+    etiqueta: '01 / Arte funerario',
     titulo: 'Granito Negro Brasil',
     subtitulo: 'Bajo relieve CNC · Pintura epoxi dorada',
   },
   {
     src: FOTOS.carrara,
-    etiqueta: '02 / Placas Institucionales',
+    etiqueta: '02 / Cartelería institucional',
     titulo: 'Mármol Carrara',
-    subtitulo: 'Fresa diamantada · Pintura epoxi negra',
+    subtitulo: 'Tipografía serif · Pintura epoxi negra',
   },
   {
-    src: FOTOS.combinadoInox,
-    etiqueta: '03 / Soluciones Combinadas',
-    titulo: 'Granito + Acero Inoxidable',
-    subtitulo: 'Base de piedra con aplique en acero AISI 304 y pernos torneados',
+    src: FOTOS.grisMara,
+    etiqueta: '03 / Señalética exterior',
+    titulo: 'Granito Gris Mara',
+    subtitulo: 'Bajo relieve CNC · Pintura epoxi blanca',
   },
   {
-    src: FOTOS.combinadoEmbellecedores,
-    etiqueta: '04 / Arte Funerario Premium',
-    titulo: 'Mármol + Herrajes de Bronce',
-    subtitulo: 'Rosetas torneadas, bajo relieve y marco portafoto',
+    src: FOTOS.inox,
+    etiqueta: '04 / Acero inoxidable',
+    titulo: 'AISI 304 · Recocido MOPA',
+    subtitulo: 'Marcado negro plano con código QR',
   },
   {
-    src: FOTOS.travertino,
-    etiqueta: '05 / Cartelería Arquitectónica',
-    titulo: 'Travertino Nacional',
-    subtitulo: 'Textura natural · Bajo relieve en tono bronce',
+    src: FOTOS.color,
+    etiqueta: '05 / Identificación especial',
+    titulo: 'Color sobre inoxidable',
+    subtitulo: 'Oxidación controlada sin tintas',
   },
 ];
 
@@ -132,80 +134,80 @@ const OPCIONES_SELECTOR: Record<
     grupo: 'Piedra natural',
     foto: FOTOS.negroBrasil,
     espesor: '2 cm',
-    colorMuestra: '#141413',
-    nota: 'Granito oscuro pulido espejo. Máximo contraste con pintura epoxi dorada, blanca o plateada.',
+    colorMuestra: '#181817',
+    nota: 'Granito oscuro pulido espejo. Contraste máximo con pintura epoxi dorada, blanca o plateada.',
   },
   carrara: {
     etiqueta: 'Mármol Carrara',
     grupo: 'Piedra natural',
     foto: FOTOS.carrara,
     espesor: '2 cm',
-    colorMuestra: '#E5E4DF',
-    nota: 'Elegancia clásica con vetas grises naturales y grabado en bajo relieve con pintura epoxi negra.',
+    colorMuestra: '#EAE9E4',
+    nota: 'Estética clásica con vetas grises naturales y bajo relieve CNC con pintura epoxi negra.',
   },
   grisMara: {
     etiqueta: 'Gris Mara',
     grupo: 'Piedra natural',
     foto: FOTOS.grisMara,
     espesor: '2 cm',
-    colorMuestra: '#8C8B87',
-    nota: 'Granito nacional de alta dureza, ideal para placas en serie, cementerios parque y señalética.',
+    colorMuestra: '#8A8985',
+    nota: 'Granito nacional uniforme y muy resistente, ideal para placas en serie y señalética exterior.',
   },
   negroBoreal: {
     etiqueta: 'Negro Boreal',
     grupo: 'Piedra natural',
-    foto: FOTOS.negroBoreal,
+    foto: FOTOS.negroBoreal || FOTOS.negroBrasil,
     espesor: '2 cm',
-    colorMuestra: '#212120',
-    nota: 'Granito oscuro con sutiles destellos minerales, ideal para homenajes y lápidas de alta gama.',
+    colorMuestra: '#252627',
+    nota: 'Granito oscuro con sutil destello mineral, elegido para lápidas y placas conmemorativas de alta gama.',
   },
   rojoDragon: {
     etiqueta: 'Rojo Dragón',
     grupo: 'Piedra natural',
-    foto: FOTOS.rojoDragon,
+    foto: FOTOS.rojoDragon || FOTOS.negroBrasil,
     espesor: '2 cm',
-    colorMuestra: '#542623',
-    nota: 'Tono rojizo profundo con gran presencia mineral, óptimo para pintura epoxi blanca o dorada.',
+    colorMuestra: '#5E2A26',
+    nota: 'Granito de tono rojizo profundo con excelente lectura en pintura epoxi blanca o dorada.',
   },
   rosaSalto: {
     etiqueta: 'Rosa del Salto',
     grupo: 'Piedra natural',
-    foto: FOTOS.rosaSalto,
+    foto: FOTOS.rosaSalto || FOTOS.grisMara,
     espesor: '2 cm',
-    colorMuestra: '#9B7E76',
-    nota: 'Granito tradicional de alta durabilidad en exteriores para cementerios y monolitos.',
+    colorMuestra: '#9C7F78',
+    nota: 'Granito tradicional de alta durabilidad exterior para cementerios parque y obras públicas.',
   },
   travertino: {
     etiqueta: 'Travertino',
     grupo: 'Piedra natural',
-    foto: FOTOS.travertino,
+    foto: FOTOS.travertino || FOTOS.carrara,
     espesor: '2 cm',
-    colorMuestra: '#D6CEBD',
-    nota: 'Piedra cálida porosa tratada, ideal para ingresos, cartelería institucional y placas conmemorativas.',
+    colorMuestra: '#D8CEBD',
+    nota: 'Piedra calcárea cálida para cartelería arquitectónica, ingresos de barrios y espacios culturales.',
   },
   basalto: {
     etiqueta: 'Basalto / Pizarra',
     grupo: 'Piedra natural',
-    foto: FOTOS.basalto,
+    foto: FOTOS.basalto || FOTOS.negroBrasil,
     espesor: '2 – 3 cm',
-    colorMuestra: '#2D2E2F',
-    nota: 'Terminación mate contemporánea para arquitectura, señalética y placas de corte moderno.',
+    colorMuestra: '#2F3031',
+    nota: 'Acabado mate contemporáneo, muy demandado en arquitectura moderna y señalética sobria.',
   },
   combInox: {
-    etiqueta: 'Granito + Inox AISI 304',
+    etiqueta: 'Piedra + Aplique Inox',
     grupo: 'Combinado piedra + acero',
-    foto: FOTOS.combinadoInox,
-    espesor: '2 cm + aplique',
-    colorMuestra: '#787A7D',
-    nota: 'Base de piedra natural con sobreplaca de acero inoxidable grabada en láser MOPA y pernos torneados.',
+    foto: FOTOS.combinadoInox || FOTOS.inox,
+    espesor: '2 cm + 1,5 mm',
+    colorMuestra: '#696A6C',
+    nota: 'Base de granito Negro Brasil o Gris Mara con frente de acero inoxidable AISI 304 grabado con láser MOPA.',
   },
-  combEmbellecedores: {
-    etiqueta: 'Mármol + Rosetas de Bronce',
+  combEmbellecedor: {
+    etiqueta: 'Piedra + Embellecedores',
     grupo: 'Combinado piedra + acero',
-    foto: FOTOS.combinadoEmbellecedores,
+    foto: FOTOS.negroBrasil,
     espesor: '2 cm + herrajes',
     colorMuestra: '#9A7B4F',
-    nota: 'Placa en Carrara o granito con rosetas torneadas decorativas, marco portafoto y bajo relieve epoxi.',
+    nota: 'Placa mecanizada lista para instalar con distanciadores torneados, rosetas o tapatornillos en acero o bronce.',
   },
 };
 
@@ -216,29 +218,53 @@ const MEDIDAS_PIEDRA: Record<
   '20x30': { etiqueta: '20 × 30 cm', subtitulo: 'Compacta', uso: 'Nichos, columbarios y placas recordatorias' },
   '30x40': { etiqueta: '30 × 40 cm', subtitulo: 'Estándar', uso: 'Lápidas, homenajes y placas institucionales' },
   '40x60': { etiqueta: '40 × 60 cm', subtitulo: 'Cartelería', uso: 'Señalética arquitectónica y accesos' },
-  '50x70': { etiqueta: '50 × 70 cm', subtitulo: 'Monumental', uso: 'Frentes, monolitos y homenajes de gran porte' },
-  custom: { etiqueta: 'A medida', subtitulo: 'Según plano', uso: 'Proyectos especiales y dimensiones personalizadas' },
+  '50x70': { etiqueta: '50 × 70 cm', subtitulo: 'Monumental', uso: 'Frentes, monolitos y carteles de obra' },
+  custom: { etiqueta: 'A medida', subtitulo: 'Según plano', uso: 'Proyectos especiales y series para marmolerías' },
 };
 
 const FICHA_PIEDRA: Array<[string, string]> = [
   ['Proceso', 'Mecanizado CNC en bajo relieve con fresa de punta diamantada'],
-  ['Terminación', 'Pintura epoxi para exterior (dorada, negra, blanca o plateada)'],
-  ['Líneas', 'Arte funerario, placas institucionales, señalética y tercerización'],
-  ['Fijaciones', 'Perforado de precisión, distanciadores de acero y rosetas decorativas'],
+  ['Pintura', 'Pintura epoxi de exterior (dorada, negra, blanca o plateada)'],
+  ['Líneas', 'Arte funerario, placas conmemorativas, señalética y tercerización'],
+  ['Fijaciones', 'Perforado de precisión, distanciadores y embellecedores a pedido'],
 ];
 
-const DETALLES_COMBINADOS = [
+const SOLUCIONES_COMBINADAS = [
   {
-    titulo: 'Base de granito con sobreplaca de acero inoxidable',
-    descripcion: 'Base de piedra maciza de 20 mm combinada con placa frontal de acero inoxidable AISI 304 con recocido láser MOPA y herrajes torneados.',
-    ejemplo: 'Placas institucionales, homenajes corporativos y señalética de alta gama.',
-    foto: FOTOS.combinadoInox,
+    numero: '01',
+    titulo: 'Piedra + Placa en Inoxidable',
+    texto: 'Base sólida de granito Negro Brasil o Gris Mara combinada con aplique frontal en acero inoxidable AISI 304 grabado con láser MOPA.',
+    detalle: 'Estética contemporánea · Sin oxidación',
   },
   {
-    titulo: 'Mármol con herrajes y marcos portafoto',
-    descripcion: 'Mármol Carrara mecanizado en bajo relieve con alojamiento para fotocerámica, marco perimetral en bronce y tornillos con rosetas decorativas torneadas.',
-    ejemplo: 'Arte funerario para cementerios parque, lápidas y nichos.',
-    foto: FOTOS.combinadoEmbellecedores,
+    numero: '02',
+    titulo: 'Distanciadores y Embellecedores',
+    texto: 'Soportes torneados macizos, rosetas decorativas y tapatornillos antivandálicos en acero inoxidable cepillado, bronce o negro mate.',
+    detalle: 'Montaje elevado o al ras · Exterior',
+  },
+  {
+    numero: '03',
+    titulo: 'Apliques y Símbolos en Acero',
+    texto: 'Cruces, laureles, escudos institucionales, fechas y logotipos cortados en acero inoxidable para montar sobre piedra natural.',
+    detalle: 'Corte láser de precisión · Fijación oculta',
+  },
+  {
+    numero: '04',
+    titulo: 'Portafotos y Marcos Funerarios',
+    texto: 'Alojamientos mecanizados en piedra y marcos perimetrales en inoxidable para fotocerámica, con terminación prolija y sellado.',
+    detalle: 'Arte funerario · Nichos y lápidas',
+  },
+  {
+    numero: '05',
+    titulo: 'Cartelería Arquitectónica Doble Capa',
+    texto: 'Señalética de ingresos, barrios cerrados, edificios y bodegas combinando piedra natural mecanizada con detalles metálicos.',
+    detalle: 'Proyectos a medida · Series',
+  },
+  {
+    numero: '06',
+    titulo: 'Códigos QR e Inscripciones Técnicas',
+    texto: 'Inserción de chapas inox con código QR o numeración de trazabilidad sobre monumentos, parques y cementerios.',
+    detalle: 'Recocido negro en frío MOPA',
   },
 ];
 
@@ -247,20 +273,21 @@ const CATALOGO_MATERIALES: Array<{
   nombre: string;
   acabado: string;
   uso: string;
-  foto: string;
+  foto?: string;
+  muestra: string;
 }> = [
-  { categoria: 'Piedra', nombre: 'Granito Negro Brasil', acabado: 'Pulido espejo · Pintura epoxi dorada/blanca', uso: 'Lápidas, homenajes, cartelería', foto: FOTOS.negroBrasil },
-  { categoria: 'Piedra', nombre: 'Mármol Carrara', acabado: 'Veta gris natural · Pintura epoxi negra', uso: 'Placas institucionales, nichos, arte funerario', foto: FOTOS.carrara },
-  { categoria: 'Piedra', nombre: 'Granito Gris Mara', acabado: 'Grano uniforme · Pintura epoxi blanca/negra', uso: 'Cementerios parque, señalética, monolitos', foto: FOTOS.grisMara },
-  { categoria: 'Piedra', nombre: 'Granito Negro Boreal', acabado: 'Destellos minerales · Pintura epoxi oro champagne', uso: 'Arte funerario de alta gama, homenajes', foto: FOTOS.negroBoreal },
-  { categoria: 'Piedra', nombre: 'Granito Rojo Dragón', acabado: 'Tono rojizo intenso · Pintura epoxi blanca/oro', uso: 'Lápidas, placas conmemorativas', foto: FOTOS.rojoDragon },
-  { categoria: 'Piedra', nombre: 'Granito Rosa del Salto', acabado: 'Rosa salmonado nacional · Pintura epoxi oscura', uso: 'Placas en serie, cementerios públicos', foto: FOTOS.rosaSalto },
-  { categoria: 'Piedra', nombre: 'Mármol Travertino', acabado: 'Textura natural cálida · Bajo relieve bronce', uso: 'Cartelería arquitectónica, ingresos', foto: FOTOS.travertino },
-  { categoria: 'Piedra', nombre: 'Basalto / Pizarra', acabado: 'Mate contemporáneo · Pintura epoxi blanca', uso: 'Señalética moderna, numeración exterior', foto: FOTOS.basalto },
-  { categoria: 'Acero', nombre: 'Acero Inoxidable AISI 304', acabado: 'Recocido negro plano sin bajo relieve', uso: 'Placas técnicas, QR, apliques combinados', foto: FOTOS.inox },
-  { categoria: 'Acero', nombre: 'Inoxidable Color MOPA', acabado: 'Oxidación controlada por pulso láser', uso: 'Detalles ornamentales, heráldica, logos', foto: FOTOS.color },
-  { categoria: 'Combinado', nombre: 'Granito + Aplique Inox', acabado: 'Doble capa con pernos macizos torneados', uso: 'Señalética arquitectónica y placas corporativas', foto: FOTOS.combinadoInox },
-  { categoria: 'Combinado', nombre: 'Mármol + Herrajes de Bronce', acabado: 'Bajo relieve epoxi, rosetas y portafoto', uso: 'Lápidas premium, arte funerario', foto: FOTOS.combinadoEmbellecedores },
+  { categoria: 'Piedra', nombre: 'Granito Negro Brasil', acabado: 'Pulido espejo · Pintura epoxi dorada/blanca', uso: 'Lápidas, homenajes, cartelería', foto: FOTOS.negroBrasil, muestra: '#181817' },
+  { categoria: 'Piedra', nombre: 'Mármol Carrara', acabado: 'Veta gris natural · Pintura epoxi negra', uso: 'Placas institucionales, nichos', foto: FOTOS.carrara, muestra: '#EAE9E4' },
+  { categoria: 'Piedra', nombre: 'Granito Gris Mara', acabado: 'Grano uniforme · Alta durabilidad', uso: 'Cementerios parque, señalética', foto: FOTOS.grisMara, muestra: '#8A8985' },
+  { categoria: 'Piedra', nombre: 'Granito Negro Boreal', acabado: 'Oscuro con destello mineral', uso: 'Arte funerario premium, monolitos', muestra: '#252627' },
+  { categoria: 'Piedra', nombre: 'Granito Rojo Dragón', acabado: 'Tono rojizo intenso · Exterior', uso: 'Lápidas, cartelería clásica', muestra: '#5E2A26' },
+  { categoria: 'Piedra', nombre: 'Granito Rosa del Salto', acabado: 'Tradicional nacional de alta dureza', uso: 'Placas en serie, obras públicas', muestra: '#9C7F78' },
+  { categoria: 'Piedra', nombre: 'Mármol Travertino', acabado: 'Tono arena cálido · Arquitectónico', uso: 'Ingresos, hoteles, señalética', muestra: '#D8CEBD' },
+  { categoria: 'Piedra', nombre: 'Basalto / Pizarra', acabado: 'Mate contemporáneo · Textura sobria', uso: 'Arquitectura moderna, exteriores', muestra: '#2F3031' },
+  { categoria: 'Acero', nombre: 'Acero Inoxidable AISI 304', acabado: 'Recocido negro plano sin bajo relieve', uso: 'Placas, QR, apliques combinados', foto: FOTOS.inox, muestra: '#C7C6C2' },
+  { categoria: 'Acero', nombre: 'Acero Inoxidable AISI 316L', acabado: 'Grado marino · Máxima anticorrosión', uso: 'Costa, intemperie extrema, industria', foto: FOTOS.inox, muestra: '#B4B3AE' },
+  { categoria: 'Acero', nombre: 'Inoxidable Color MOPA', acabado: 'Oxidación controlada sin tintas', uso: 'Logos corporativos, detalles de marca', foto: FOTOS.color, muestra: '#6E7A89' },
+  { categoria: 'Combinado', nombre: 'Aluminio Anodizado y Bronce', acabado: 'Anodizado negro / embellecedores cepillados', uso: 'Cartelería, distanciadores, marcos', foto: FOTOS.anodizado, muestra: '#9A7B4F' },
 ];
 
 const SERVICIOS_PIEDRA = [
@@ -270,7 +297,7 @@ const SERVICIOS_PIEDRA = [
   },
   {
     titulo: 'Terminación con pintura epoxi',
-    texto: 'Aplicación de pintura epoxi para exterior en negro, dorado, blanco o plateado, logrando alto contraste y durabilidad.',
+    texto: 'Aplicación prolija de pintura epoxi para exterior en negro, dorado, blanco o plateado, logrando alto contraste y durabilidad.',
   },
   {
     titulo: 'Arte funerario y tercerización',
@@ -378,7 +405,7 @@ function formatearPeso(bytes: number) {
 
 function esArchivoValido(archivo: File) {
   const nombre = archivo.name.toLowerCase();
-  return EXTENSIONES.some((ext) => name.endsWith(ext));
+  return EXTENSIONES.some((ext) => nombre.endsWith(ext));
 }
 
 /* ───────────────────────── PÁGINA ───────────────────────── */
@@ -593,7 +620,21 @@ function Hero() {
         </div>
 
         <div className="np-entrada relative lg:col-span-6" style={{ animationDelay: '220ms' }}>
-          <GaleriaReal />
+          {VIDEOS.hero ? (
+            <div className="relative aspect-[4/3] overflow-hidden border border-white/15 bg-[#161614]">
+              <video
+                src={VIDEOS.hero}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                className="h-full w-full object-cover"
+              />
+            </div>
+          ) : (
+            <GaleriaReal />
+          )}
         </div>
       </div>
 
@@ -624,6 +665,7 @@ function Hero() {
   );
 }
 
+// Reemplaza la animación artificial por un reel editorial con tus fotografías reales
 function GaleriaReal() {
   const [indice, setIndice] = useState(0);
   const actual = GALERIA_PORTADA[indice];
@@ -649,7 +691,7 @@ function GaleriaReal() {
             }`}
           />
         ))}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-6 pt-16">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-6 pt-16">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#C2A87E]">{actual.etiqueta}</p>
           <p className="font-display mt-1 text-2xl font-normal text-[#F5F4F0]">{actual.titulo}</p>
           <p className="mt-0.5 text-xs text-[#D4D0C8]">{actual.subtitulo}</p>
@@ -704,7 +746,7 @@ function Marquesina() {
   );
 }
 
-/* ───────────────────────── 3. SELECTOR DE PIEDRAS Y COMBINADOS ───────────────────────── */
+/* ───────────────────────── 3. SELECTOR DE PIEDRAS Y COMBINADOS (10 OPCIONES) ───────────────────────── */
 
 function SeccionPiedra({
   onCotizar,
@@ -730,9 +772,9 @@ function SeccionPiedra({
 
           <div className="mt-10">
             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6E6B64]">
-              Material o combinación (10 opciones)
+              Elegí el material o combinación (10 opciones)
             </p>
-            <div className="mt-3 grid grid-cols-2 gap-2" role="tablist" aria-label="Materiales y combinaciones">
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-2" role="tablist" aria-label="Materiales y combinaciones">
               {(Object.keys(OPCIONES_SELECTOR) as ClaveOpcion[]).map((k) => {
                 const item = OPCIONES_SELECTOR[k];
                 const activo = k === opcion;
@@ -746,7 +788,7 @@ function SeccionPiedra({
                     className={`flex items-center gap-3 border px-3.5 py-2.5 text-left text-xs font-medium transition-colors ${
                       activo
                         ? 'border-[#111110] bg-[#111110] text-[#F7F6F3]'
-                        : 'border-[#D4D0C8] bg-white text-[#5C5A55] hover:border-[#111110]'
+                        : 'border-[#D4D0C8] bg-white text-[#5C5A55] hover:border-[#111110] hover:text-[#111110]'
                     }`}
                   >
                     <span
@@ -849,7 +891,7 @@ function SeccionPiedra({
   );
 }
 
-/* ───────────────────────── 4. ESPACIO DESTACADO: PLACAS COMBINADAS ───────────────────────── */
+/* ───────────────────────── 4. COMBINADOS & EMBELLECEDORES ───────────────────────── */
 
 function SeccionCombinados() {
   return (
@@ -859,68 +901,23 @@ function SeccionCombinados() {
           <EncabezadoSeccion
             oscuro
             indice="02"
-            antetitulo="Ingeniería y Diseño Combinado"
-            titulo="Placas Combinadas y Sistemas de Montaje"
-            texto="La solidez de la piedra natural integrada con herrajes torneados, sobreplacas de acero inoxidable grabado con láser fibra MOPA, marcos para fotocerámica y embellecedores antivandálicos."
+            antetitulo="Línea combinada & herrajes"
+            titulo="Piedra natural con acero y embellecedores"
+            texto="Elevamos placas conmemorativas, lápidas y cartelería combinando granito o mármol con apliques en acero inoxidable grabado con láser MOPA, distanciadores torneados y accesorios de montaje."
           />
         </Revelar>
 
-        <div className="mt-16 grid gap-10 lg:grid-cols-2">
-          {DETALLES_COMBINADOS.map((item, idx) => (
-            <Revelar key={item.titulo} retraso={idx * 100}>
-              <div className="group border border-white/10 bg-[#141413] p-6 lg:p-8">
-                <div className="aspect-[16/10] overflow-hidden bg-[#1D1D1C]">
-                  <Foto
-                    src={item.foto}
-                    alt={item.titulo}
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
-                    respaldo={
-                      <div className="flex h-full w-full items-center justify-center bg-[#1A1A18] text-sm text-[#8E8A82]">
-                        {item.titulo}
-                      </div>
-                    }
-                  />
-                </div>
-                <h3 className="font-display mt-6 text-2xl font-normal text-[#F5F4F0]">
-                  {item.titulo}
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[#A8A49C]">
-                  {item.descripcion}
-                </p>
-                <div className="mt-6 border-t border-white/10 pt-4">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#C2A87E]">
-                    Aplicación habitual:
-                  </span>
-                  <p className="mt-1 text-xs text-[#F5F4F0]">{item.ejemplo}</p>
-                </div>
-              </div>
-            </Revelar>
+        <div className="mt-16 grid gap-px border border-white/15 bg-white/15 sm:grid-cols-2 lg:grid-cols-3">
+          {SOLUCIONES_COMBINADAS.map((item) => (
+            <div key={item.numero} className="flex flex-col bg-[#141412] p-8 transition-colors hover:bg-[#191916]">
+              <span className="font-mono text-[11px] tracking-[0.18em] text-[#C2A87E]">{item.numero}</span>
+              <h3 className="font-display mt-4 text-2xl font-normal text-[#F5F4F0]">{item.titulo}</h3>
+              <p className="mt-3 flex-1 text-sm leading-relaxed text-[#9E9A92]">{item.texto}</p>
+              <p className="mt-6 border-t border-white/10 pt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#C2A87E]">
+                {item.detalle}
+              </p>
+            </div>
           ))}
-        </div>
-
-        <div className="mt-14 border-t border-white/10 pt-10">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <span className="font-mono text-[11px] text-[#C2A87E]">01 / Materiales</span>
-              <p className="mt-1.5 text-sm font-medium text-white">Acero AISI 304 / 316L y Bronce</p>
-              <p className="mt-1 text-xs text-[#8E8A82]">Metales con resistencia probada a la intemperie.</p>
-            </div>
-            <div>
-              <span className="font-mono text-[11px] text-[#C2A87E]">02 / Fijaciones</span>
-              <p className="mt-1.5 text-sm font-medium text-white">Pernos y rosetas torneadas</p>
-              <p className="mt-1 text-xs text-[#8E8A82]">Tapatornillos decorativos y distanciadores macizos.</p>
-            </div>
-            <div>
-              <span className="font-mono text-[11px] text-[#C2A87E]">03 / Personalización</span>
-              <p className="mt-1.5 text-sm font-medium text-white">Alojamiento de fotocerámica</p>
-              <p className="mt-1 text-xs text-[#8E8A82]">Rebajado milimétrico CNC y marcos metálicos.</p>
-            </div>
-            <div>
-              <span className="font-mono text-[11px] text-[#C2A87E]">04 / Grabado</span>
-              <p className="mt-1.5 text-sm font-medium text-white">Láser MOPA de alta definición</p>
-              <p className="mt-1 text-xs text-[#8E8A82]">Recocido negro nítido, sin relieves ni cavidades.</p>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -946,23 +943,34 @@ function SeccionMateriales() {
           {CATALOGO_MATERIALES.map((m, i) => (
             <Revelar key={m.nombre} retraso={(i % 3) * 70} className="h-full">
               <article className="group flex h-full flex-col border border-[#E5E2DC] bg-[#F7F6F3] transition-colors duration-300 hover:border-[#111110]">
-                <div className="aspect-[16/10] overflow-hidden bg-[#ECEAE4]">
-                  <Foto
-                    src={m.foto}
-                    alt={m.nombre}
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                    respaldo={
-                      <div className="flex h-full w-full items-center justify-center bg-[#1A1A18] text-sm text-[#8E8A82]">
-                        {m.nombre}
-                      </div>
-                    }
-                  />
-                </div>
+                {m.foto ? (
+                  <div className="aspect-[16/10] overflow-hidden bg-[#ECEAE4]">
+                    <img
+                      src={m.foto}
+                      alt={m.nombre}
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                    />
+                  </div>
+                ) : (
+                  <div
+                    className="flex aspect-[16/10] items-end justify-between p-5"
+                    style={{
+                      background: `linear-gradient(155deg, ${m.muestra} 0%, #141312 135%)`,
+                    }}
+                  >
+                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/75">
+                      Muestra referencial
+                    </span>
+                    <span className="h-5 w-5 border border-white/30" style={{ backgroundColor: m.muestra }} />
+                  </div>
+                )}
 
                 <div className="flex flex-1 flex-col p-6">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9A7B4F]">
-                    {m.categoria}
-                  </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9A7B4F]">
+                      {m.categoria}
+                    </span>
+                  </div>
                   <h3 className="font-display mt-2 text-2xl font-medium text-[#111110]">{m.nombre}</h3>
                   <p className="mt-1.5 text-sm text-[#5C5A55]">{m.acabado}</p>
                   <p className="mt-5 border-t border-[#E5E2DC] pt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[#7A7770]">
@@ -1621,4 +1629,92 @@ function WhatsAppWidget() {
   return (
     <aside aria-label="Contacto por WhatsApp" className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
       {abierto && (
-        <div role="dialog" aria-label="Mensaje por WhatsApp" className="w-[calc(100vw-3rem)] max-
+        <div role="dialog" aria-label="Mensaje por WhatsApp" className="w-[calc(100vw-3rem)] max-w-sm border border-[#DCD8D0] bg-white shadow-2xl">
+          <div className="flex items-center justify-between bg-[#0E0E0D] px-5 py-4 text-[#F5F4F0]">
+            <div>
+              <div className="text-xs font-medium uppercase tracking-[0.18em]">NP Solutions</div>
+              <div className="mt-0.5 font-mono text-[10px] text-[#9E9A92]">Lun a Vie · 08:00 a 18:00</div>
+            </div>
+            <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar" className="text-xs text-[#9E9A92] hover:text-white">
+              Cerrar
+            </button>
+          </div>
+          <div className="space-y-4 p-5">
+            <p className="text-xs leading-relaxed text-[#5C5A55]">
+              Contanos qué trabajo en piedra, acero o combinado necesitás y te respondemos por WhatsApp.
+            </p>
+            <textarea
+              rows={3}
+              maxLength={1000}
+              value={mensaje}
+              onChange={(e) => setMensaje(e.target.value)}
+              className="w-full resize-none border border-[#D4D0C8] px-3 py-2 text-sm text-[#111110] focus:border-[#111110] focus:outline-none"
+            />
+            <a
+              href={textoLimpio ? enlace : undefined}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => { if (textoLimpio) setAbierto(false); }}
+              className="flex w-full items-center justify-center gap-2 bg-[#111110] px-4 py-3 text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F4F0] transition-colors hover:bg-[#9A7B4F]"
+            >
+              <IconoWhatsApp className="h-3.5 w-3.5" />
+              Enviar por WhatsApp
+            </a>
+          </div>
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={() => setAbierto(!abierto)}
+        aria-expanded={abierto}
+        className="flex items-center gap-2.5 border border-white/15 bg-[#0E0E0D] px-5 py-3.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#F5F4F0] shadow-xl transition-colors hover:border-[#9A7B4F] hover:text-[#C2A87E]"
+      >
+        <IconoWhatsApp className="h-4 w-4" />
+        <span className="hidden sm:inline">{abierto ? 'Cerrar' : 'WhatsApp'}</span>
+      </button>
+    </aside>
+  );
+}
+
+function AnioActual() {
+  const [anio, setAnio] = useState(2026);
+  useEffect(() => { setAnio(new Date().getFullYear()); }, []);
+  return <>{anio}</>;
+}
+
+/* ───────────────────────── ESTILOS Y TIPOGRAFÍAS ───────────────────────── */
+
+const ESTILOS = `
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+.np-pagina { font-family: 'DM Sans', system-ui, sans-serif; }
+.font-display { font-family: 'Cormorant Garamond', Georgia, serif; }
+.font-mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.np-pagina section[id] { scroll-margin-top: 72px; }
+
+.np-entrada { animation: np-entrada 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes np-entrada { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+.np-revelar { opacity: 0; transform: translateY(20px); transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.np-revelar.np-visible { opacity: 1; transform: none; }
+
+.np-ken-burns { animation: np-kb 6s ease-out both; }
+@keyframes np-kb { from { transform: scale(1.06); } to { transform: scale(1); } }
+
+.np-marquesina-wrap {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.np-marquesina { animation: np-marquesina 52s linear infinite; }
+.np-marquesina-wrap:hover .np-marquesina { animation-play-state: paused; }
+@keyframes np-marquesina { to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .np-pagina *, .np-pagina *::before, .np-pagina *::after { animation: none !important; transition: none !important; }
+  .np-revelar { opacity: 1; transform: none; }
+}
+`;
