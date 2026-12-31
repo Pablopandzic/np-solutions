@@ -20,8 +20,6 @@ const VIDEOS = { hero: '' };
 
 /*
 - Fotos reales en public/fotos/
-- Las 6 que ya subiste se usan directo en la portada, el selector y el catálogo.
-- Si más adelante sumás fotos específicas de otros granitos o combinados, completá la ruta acá.
  */
 const FOTOS = {
   negroBrasil: '/fotos/negro-brasil.jpg',
@@ -156,7 +154,7 @@ const OPCIONES_SELECTOR: Record<
   negroBoreal: {
     etiqueta: 'Negro Boreal',
     grupo: 'Piedra natural',
-    foto: FOTOS.negroBoreal || FOTOS.negroBrasil,
+    foto: FOTOS.negroBoreal,
     espesor: '2 cm',
     colorMuestra: '#252627',
     nota: 'Granito oscuro con sutil destello mineral, elegido para lápidas y placas conmemorativas de alta gama.',
@@ -164,7 +162,7 @@ const OPCIONES_SELECTOR: Record<
   rojoDragon: {
     etiqueta: 'Rojo Dragón',
     grupo: 'Piedra natural',
-    foto: FOTOS.rojoDragon || FOTOS.negroBrasil,
+    foto: FOTOS.rojoDragon,
     espesor: '2 cm',
     colorMuestra: '#5E2A26',
     nota: 'Granito de tono rojizo profundo con excelente lectura en pintura epoxi blanca o dorada.',
@@ -172,7 +170,7 @@ const OPCIONES_SELECTOR: Record<
   rosaSalto: {
     etiqueta: 'Rosa del Salto',
     grupo: 'Piedra natural',
-    foto: FOTOS.rosaSalto || FOTOS.grisMara,
+    foto: FOTOS.rosaSalto,
     espesor: '2 cm',
     colorMuestra: '#9C7F78',
     nota: 'Granito tradicional de alta durabilidad exterior para cementerios parque y obras públicas.',
@@ -180,7 +178,7 @@ const OPCIONES_SELECTOR: Record<
   travertino: {
     etiqueta: 'Travertino',
     grupo: 'Piedra natural',
-    foto: FOTOS.travertino || FOTOS.carrara,
+    foto: FOTOS.travertino,
     espesor: '2 cm',
     colorMuestra: '#D8CEBD',
     nota: 'Piedra calcárea cálida para cartelería arquitectónica, ingresos de barrios y espacios culturales.',
@@ -188,7 +186,7 @@ const OPCIONES_SELECTOR: Record<
   basalto: {
     etiqueta: 'Basalto / Pizarra',
     grupo: 'Piedra natural',
-    foto: FOTOS.basalto || FOTOS.negroBrasil,
+    foto: FOTOS.basalto,
     espesor: '2 – 3 cm',
     colorMuestra: '#2F3031',
     nota: 'Acabado mate contemporáneo, muy demandado en arquitectura moderna y señalética sobria.',
@@ -196,7 +194,7 @@ const OPCIONES_SELECTOR: Record<
   combInox: {
     etiqueta: 'Piedra + Aplique Inox',
     grupo: 'Combinado piedra + acero',
-    foto: FOTOS.combinadoInox || FOTOS.inox,
+    foto: FOTOS.combinadoInox,
     espesor: '2 cm + 1,5 mm',
     colorMuestra: '#696A6C',
     nota: 'Base de granito Negro Brasil o Gris Mara con frente de acero inoxidable AISI 304 grabado con láser MOPA.',
@@ -204,7 +202,7 @@ const OPCIONES_SELECTOR: Record<
   combEmbellecedor: {
     etiqueta: 'Piedra + Embellecedores',
     grupo: 'Combinado piedra + acero',
-    foto: FOTOS.negroBrasil,
+    foto: FOTOS.bronceLaton,
     espesor: '2 cm + herrajes',
     colorMuestra: '#9A7B4F',
     nota: 'Placa mecanizada lista para instalar con distanciadores torneados, rosetas o tapatornillos en acero o bronce.',
@@ -279,15 +277,15 @@ const CATALOGO_MATERIALES: Array<{
   { categoria: 'Piedra', nombre: 'Granito Negro Brasil', acabado: 'Pulido espejo · Pintura epoxi dorada/blanca', uso: 'Lápidas, homenajes, cartelería', foto: FOTOS.negroBrasil, muestra: '#181817' },
   { categoria: 'Piedra', nombre: 'Mármol Carrara', acabado: 'Veta gris natural · Pintura epoxi negra', uso: 'Placas institucionales, nichos', foto: FOTOS.carrara, muestra: '#EAE9E4' },
   { categoria: 'Piedra', nombre: 'Granito Gris Mara', acabado: 'Grano uniforme · Alta durabilidad', uso: 'Cementerios parque, señalética', foto: FOTOS.grisMara, muestra: '#8A8985' },
-  { categoria: 'Piedra', nombre: 'Granito Negro Boreal', acabado: 'Oscuro con destello mineral', uso: 'Arte funerario premium, monolitos', muestra: '#252627' },
-  { categoria: 'Piedra', nombre: 'Granito Rojo Dragón', acabado: 'Tono rojizo intenso · Exterior', uso: 'Lápidas, cartelería clásica', muestra: '#5E2A26' },
-  { categoria: 'Piedra', nombre: 'Granito Rosa del Salto', acabado: 'Tradicional nacional de alta dureza', uso: 'Placas en serie, obras públicas', muestra: '#9C7F78' },
-  { categoria: 'Piedra', nombre: 'Mármol Travertino', acabado: 'Tono arena cálido · Arquitectónico', uso: 'Ingresos, hoteles, señalética', muestra: '#D8CEBD' },
-  { categoria: 'Piedra', nombre: 'Basalto / Pizarra', acabado: 'Mate contemporáneo · Textura sobria', uso: 'Arquitectura moderna, exteriores', muestra: '#2F3031' },
+  { categoria: 'Piedra', nombre: 'Granito Negro Boreal', acabado: 'Oscuro con destello mineral', uso: 'Arte funerario premium, monolitos', foto: FOTOS.negroBoreal, muestra: '#252627' },
+  { categoria: 'Piedra', nombre: 'Granito Rojo Dragón', acabado: 'Tono rojizo intenso · Exterior', uso: 'Lápidas, cartelería clásica', foto: FOTOS.rojoDragon, muestra: '#5E2A26' },
+  { categoria: 'Piedra', nombre: 'Granito Rosa del Salto', acabado: 'Tradicional nacional de alta dureza', uso: 'Placas en serie, obras públicas', foto: FOTOS.rosaSalto, muestra: '#9C7F78' },
+  { categoria: 'Piedra', nombre: 'Mármol Travertino', acabado: 'Tono arena cálido · Arquitectónico', uso: 'Ingresos, hoteles, señalética', foto: FOTOS.travertino, muestra: '#D8CEBD' },
+  { categoria: 'Piedra', nombre: 'Basalto / Pizarra', acabado: 'Mate contemporáneo · Textura sobria', uso: 'Arquitectura moderna, exteriores', foto: FOTOS.basalto, muestra: '#2F3031' },
   { categoria: 'Acero', nombre: 'Acero Inoxidable AISI 304', acabado: 'Recocido negro plano sin bajo relieve', uso: 'Placas, QR, apliques combinados', foto: FOTOS.inox, muestra: '#C7C6C2' },
   { categoria: 'Acero', nombre: 'Acero Inoxidable AISI 316L', acabado: 'Grado marino · Máxima anticorrosión', uso: 'Costa, intemperie extrema, industria', foto: FOTOS.inox, muestra: '#B4B3AE' },
   { categoria: 'Acero', nombre: 'Inoxidable Color MOPA', acabado: 'Oxidación controlada sin tintas', uso: 'Logos corporativos, detalles de marca', foto: FOTOS.color, muestra: '#6E7A89' },
-  { categoria: 'Combinado', nombre: 'Aluminio Anodizado y Bronce', acabado: 'Anodizado negro / embellecedores cepillados', uso: 'Cartelería, distanciadores, marcos', foto: FOTOS.anodizado, muestra: '#9A7B4F' },
+  { categoria: 'Combinado', nombre: 'Aluminio Anodizado y Bronce', acabado: 'Anodizado negro / embellecedores cepillados', uso: 'Cartelería, distanciadores, marcos', foto: FOTOS.bronceLaton, muestra: '#9A7B4F' },
 ];
 
 const SERVICIOS_PIEDRA = [
