@@ -11,8 +11,6 @@ import {
 const WHATSAPP_NUMERO = '5492304302622';
 const WHATSAPP_VISIBLE = '+54 9 2304 30-2622';
 const CORREO = 'adm.npsolutions@gmail.com';
-const INSTAGRAM_USUARIO = '@NPSolutions.arg';
-const INSTAGRAM_URL = 'https://www.instagram.com/NPSolutions.arg/';
 const LIMITE_MB = 4;
 const LIMITE_BYTES = LIMITE_MB * 1024 * 1024;
 const EXTENSIONES = ['.pdf', '.dxf', '.dwg', '.step', '.stp', '.png', '.jpg', '.jpeg'];
@@ -53,6 +51,40 @@ type ClaveOpcion =
   | 'basalto'
   | 'combInox'
   | 'combEmbellecedor';
+
+/*
+- Fotos específicas por material + medida (public/fotos/).
+- Las que ya creamos en Drive van cargadas acá.
+- Si alguna combinación no está cargada todavía, cae automáticamente en la foto base de OPCIONES_SELECTOR.
+ */
+const FOTOS_POR_MEDIDA: Partial<Record<ClaveOpcion, Partial<Record<MedidaPiedra, string>>>> = {
+  negroBrasil: {
+    '20x30': '/fotos/negro-brasil-20x30.jpg',
+    '30x40': '/fotos/negro-brasil-30x40.jpg',
+    '40x60': '/fotos/negro-brasil-40x60.jpg',
+  },
+  carrara: {
+    '30x40': '/fotos/carrara-30x40.jpg',
+  },
+  grisMara: {
+    '30x40': '/fotos/gris-mara-30x40.jpg',
+  },
+  negroBoreal: {
+    '40x60': '/fotos/negro-boreal-40x60.jpg',
+  },
+  rojoDragon: {
+    '30x40': '/fotos/rojo-dragon-30x40.jpg',
+  },
+  rosaSalto: {
+    '50x70': '/fotos/rosa-salto-50x70.jpg',
+  },
+  travertino: {
+    '40x60': '/fotos/travertino-40x60.jpg',
+  },
+  combInox: {
+    '30x40': '/fotos/combinado-inox-30x40.jpg',
+  },
+};
 
 const ENLACES: Array<{ href: string; texto: string; soloMovil?: boolean }> = [
   { href: '#piedra', texto: 'Piedra' },
@@ -213,13 +245,13 @@ const OPCIONES_SELECTOR: Record<
 
 const MEDIDAS_PIEDRA: Record<
   MedidaPiedra,
-  { etiqueta: string; subtitulo: string; uso: string }
+  { etiqueta: string; uso: string }
 > = {
-  '20x30': { etiqueta: '20 × 30 cm', subtitulo: 'Compacta', uso: 'Nichos, columbarios y placas recordatorias' },
-  '30x40': { etiqueta: '30 × 40 cm', subtitulo: 'Estándar', uso: 'Lápidas, homenajes y placas institucionales' },
-  '40x60': { etiqueta: '40 × 60 cm', subtitulo: 'Cartelería', uso: 'Señalética arquitectónica y accesos' },
-  '50x70': { etiqueta: '50 × 70 cm', subtitulo: 'Monumental', uso: 'Frentes, monolitos y carteles de obra' },
-  custom: { etiqueta: 'A medida', subtitulo: 'Según plano', uso: 'Proyectos especiales y series para marmolerías' },
+  '20x30': { etiqueta: '20 × 30 cm', uso: 'Nichos, columbarios y placas recordatorias' },
+  '30x40': { etiqueta: '30 × 40 cm', uso: 'Lápidas, homenajes y placas institucionales' },
+  '40x60': { etiqueta: '40 × 60 cm', uso: 'Señalética arquitectónica y accesos' },
+  '50x70': { etiqueta: '50 × 70 cm', uso: 'Frentes, monolitos y carteles de obra' },
+  custom: { etiqueta: 'A medida', uso: 'Proyectos especiales y series para marmolerías' },
 };
 
 const FICHA_PIEDRA: Array<[string, string]> = [
@@ -665,7 +697,6 @@ function Hero() {
   );
 }
 
-// Reemplaza la animación artificial por un reel editorial con tus fotografías reales
 function GaleriaReal() {
   const [indice, setIndice] = useState(0);
   const actual = GALERIA_PORTADA[indice];
@@ -746,7 +777,7 @@ function Marquesina() {
   );
 }
 
-/* ───────────────────────── 3. SELECTOR DE PIEDRAS Y COMBINADOS (10 OPCIONES) ───────────────────────── */
+/* ───────────────────────── 3. SELECTOR DE PIEDRAS Y COMBINADOS ───────────────────────── */
 
 function SeccionPiedra({
   onCotizar,
@@ -758,6 +789,7 @@ function SeccionPiedra({
 
   const actual = OPCIONES_SELECTOR[opcion];
   const dim = MEDIDAS_PIEDRA[medida];
+  const fotoPrincipal = FOTOS_POR_MEDIDA[opcion]?.[medida] ?? actual.foto;
 
   return (
     <section id="piedra" className="border-b border-[#E5E2DC] bg-[#F7F6F3] py-24 lg:py-28">
@@ -817,14 +849,13 @@ function SeccionPiedra({
                     role="radio"
                     aria-checked={activo}
                     onClick={() => setMedida(m)}
-                    className={`border p-2.5 text-left transition-colors ${
+                    className={`flex items-center justify-center border px-2.5 py-3 text-center transition-colors ${
                       activo
                         ? 'border-[#9A7B4F] bg-white text-[#111110] shadow-[inset_0_-2px_0_#9A7B4F]'
                         : 'border-[#D4D0C8] bg-transparent text-[#5C5A55] hover:border-[#111110]'
                     }`}
                   >
-                    <span className="block font-mono text-[11px] font-medium text-[#111110]">{info.etiqueta}</span>
-                    <span className="mt-0.5 block text-[10px] text-[#7A7770]">{info.subtitulo}</span>
+                    <span className="font-mono text-[11px] font-medium text-[#111110]">{info.etiqueta}</span>
                   </button>
                 );
               })}
@@ -864,8 +895,9 @@ function SeccionPiedra({
 
             <div className="group relative aspect-[4/3] overflow-hidden bg-[#ECEAE4]">
               <Foto
-                src={actual.foto}
-                alt={`Referencia en ${actual.etiqueta}`}
+                src={fotoPrincipal}
+                fallbackSrc={actual.foto}
+                alt={`Referencia en ${actual.etiqueta} ${dim.etiqueta}`}
                 className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                 respaldo={
                   <div
@@ -897,33 +929,15 @@ function SeccionCombinados() {
   return (
     <section id="combinados" className="bg-[#0E0E0D] py-24 text-[#F5F4F0] lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-          <Revelar className="lg:col-span-6">
-            <EncabezadoSeccion
-              oscuro
-              indice="02"
-              antetitulo="Línea combinada & herrajes"
-              titulo="Piedra natural con acero y embellecedores"
-              texto="Elevamos placas conmemorativas, lápidas y cartelería combinando granito o mármol con apliques en acero inoxidable grabado con láser MOPA, distanciadores torneados y accesorios de montaje."
-            />
-          </Revelar>
-
-          <Revelar retraso={120} className="lg:col-span-6">
-            <div className="border border-white/15 bg-[#141412] p-4">
-              <div className="aspect-[4/3] overflow-hidden bg-[#1C1C1A]">
-                <img
-                  src={FOTOS.combinadoInox}
-                  alt="Placa combinada de granito Negro Brasil con frente en acero inoxidable AISI 304 y distanciadores"
-                  className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-                />
-              </div>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.16em]">
-                <span className="text-[#C2A87E]">Negro Brasil + AISI 304</span>
-                <span className="text-[#8E8A82]">Distanciadores torneados</span>
-              </div>
-            </div>
-          </Revelar>
-        </div>
+        <Revelar>
+          <EncabezadoSeccion
+            oscuro
+            indice="02"
+            antetitulo="Línea combinada & herrajes"
+            titulo="Piedra natural con acero y embellecedores"
+            texto="Elevamos placas conmemorativas, lápidas y cartelería combinando granito o mármol con apliques en acero inoxidable grabado con láser MOPA, distanciadores torneados y accesorios de montaje."
+          />
+        </Revelar>
 
         <div className="mt-16 grid gap-px border border-white/15 bg-white/15 sm:grid-cols-2 lg:grid-cols-3">
           {SOLUCIONES_COMBINADAS.map((item) => (
@@ -1244,16 +1258,6 @@ function SeccionCotizacion({
                 {CORREO}
               </a>
             </ContactoItem>
-            <ContactoItem titulo="Instagram">
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#111110] transition-colors hover:text-[#9A7B4F]"
-              >
-                {INSTAGRAM_USUARIO}
-              </a>
-            </ContactoItem>
             <ContactoItem titulo="Horario">
               <span className="text-[#5C5A55]">Lunes a viernes · 08:00 a 18:00 hs</span>
             </ContactoItem>
@@ -1465,11 +1469,6 @@ function PiePagina() {
               {CORREO}
             </a>
           </p>
-          <p className="mt-1.5 text-xs">
-            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="text-[#F5F4F0] transition-colors hover:text-[#C2A87E]">
-              Instagram · {INSTAGRAM_USUARIO}
-            </a>
-          </p>
         </div>
 
         <div>
@@ -1631,18 +1630,55 @@ function Contador({ hasta, desde = 0, decimales = 0 }: { hasta: number; desde?: 
   return <span ref={ref}>{valor.toFixed(decimales).replace('.', ',')}</span>;
 }
 
-function Foto({ src, alt, className, respaldo }: { src: string; alt: string; className?: string; respaldo: ReactNode }) {
+function Foto({
+  src,
+  fallbackSrc,
+  alt,
+  className,
+  respaldo,
+}: {
+  src: string;
+  fallbackSrc?: string;
+  alt: string;
+  className?: string;
+  respaldo: ReactNode;
+}) {
+  const [actualSrc, setActualSrc] = useState(src);
   const [fallo, setFallo] = useState(false);
   const ref = useRef<HTMLImageElement>(null);
 
-  useEffect(() => { setFallo(false); }, [src]);
   useEffect(() => {
-    const img = ref.current;
-    if (img && img.complete && img.naturalWidth === 0) setFallo(true);
+    setActualSrc(src);
+    setFallo(false);
   }, [src]);
 
-  if (!src || fallo) return <>{respaldo}</>;
-  return <img ref={ref} src={src} alt={alt} onError={() => setFallo(true)} className={className} />;
+  useEffect(() => {
+    const img = ref.current;
+    if (img && img.complete && img.naturalWidth === 0) {
+      if (fallbackSrc && actualSrc !== fallbackSrc) {
+        setActualSrc(fallbackSrc);
+      } else {
+        setFallo(true);
+      }
+    }
+  }, [actualSrc, fallbackSrc]);
+
+  if (!actualSrc || fallo) return <>{respaldo}</>;
+  return (
+    <img
+      ref={ref}
+      src={actualSrc}
+      alt={alt}
+      onError={() => {
+        if (fallbackSrc && actualSrc !== fallbackSrc) {
+          setActualSrc(fallbackSrc);
+        } else {
+          setFallo(true);
+        }
+      }}
+      className={className}
+    />
+  );
 }
 
 function WhatsAppWidget() {
