@@ -11,6 +11,11 @@ import {
 const WHATSAPP_NUMERO = '5492304302622';
 const WHATSAPP_VISIBLE = '+54 9 2304 30-2622';
 const CORREO = 'adm.npsolutions@gmail.com';
+const INSTAGRAM_USUARIO = '@npsolutions.arg';
+const INSTAGRAM_URL = 'https://www.instagram.com/npsolutions.arg/';
+const DIRECCION_TALLER = 'Peyrredon 2732, Pilar, Buenos Aires, Argentina';
+const GOOGLE_MAPS_URL =
+  'https://www.google.com/maps/search/?api=1&query=Peyrredon+2732,+Pilar,+Buenos+Aires,+Argentina';
 const LIMITE_MB = 4;
 const LIMITE_BYTES = LIMITE_MB * 1024 * 1024;
 const EXTENSIONES = ['.pdf', '.dxf', '.dwg', '.step', '.stp', '.png', '.jpg', '.jpeg'];
@@ -1258,6 +1263,29 @@ function SeccionCotizacion({
                 {CORREO}
               </a>
             </ContactoItem>
+            <ContactoItem titulo="Instagram">
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-[#111110] transition-colors hover:text-[#9A7B4F]"
+              >
+                <IconoInstagram className="h-4 w-4 shrink-0" />
+                {INSTAGRAM_USUARIO}
+              </a>
+            </ContactoItem>
+            <ContactoItem titulo="Ubicación">
+              <a
+                href={GOOGLE_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-[#111110] transition-colors hover:text-[#9A7B4F]"
+              >
+                <IconoMaps className="h-4 w-4 shrink-0" />
+                <span>Ver en Google Maps</span>
+              </a>
+              <span className="text-xs text-[#5C5A55]">{DIRECCION_TALLER}</span>
+            </ContactoItem>
             <ContactoItem titulo="Horario">
               <span className="text-[#5C5A55]">Lunes a viernes · 08:00 a 18:00 hs</span>
             </ContactoItem>
@@ -1453,8 +1481,19 @@ function PiePagina() {
 
         <div>
           <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#F5F4F0]">Taller</h3>
-          <p className="mt-4 text-xs">Pilar, Buenos Aires, Argentina</p>
+          <p className="mt-4 text-xs">{DIRECCION_TALLER}</p>
           <p className="mt-1.5 text-xs">Lunes a viernes · 08:00 a 18:00 hs</p>
+          <p className="mt-3 text-xs">
+            <a
+              href={GOOGLE_MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-[#F5F4F0] transition-colors hover:text-[#C2A87E]"
+            >
+              <IconoMaps className="h-3.5 w-3.5 shrink-0" />
+              Abrir en Google Maps
+            </a>
+          </p>
         </div>
 
         <div>
@@ -1467,6 +1506,17 @@ function PiePagina() {
           <p className="mt-1.5 break-all text-xs">
             <a href={`mailto:${CORREO}`} className="text-[#F5F4F0] transition-colors hover:text-[#C2A87E]">
               {CORREO}
+            </a>
+          </p>
+          <p className="mt-3 text-xs">
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-[#F5F4F0] transition-colors hover:text-[#C2A87E]"
+            >
+              <IconoInstagram className="h-3.5 w-3.5 shrink-0" />
+              {INSTAGRAM_USUARIO}
             </a>
           </p>
         </div>
@@ -1560,6 +1610,25 @@ function Flecha() {
   return (
     <svg className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M5 12h14m-6-6 6 6-6 6" />
+    </svg>
+  );
+}
+
+function IconoInstagram({ className = '' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
+
+function IconoMaps({ className = '' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+      <circle cx="12" cy="10" r="3" />
     </svg>
   );
 }
