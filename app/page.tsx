@@ -16,9 +16,9 @@ const CORREO_ADMINISTRACION = 'administracion@npsolutions.com.ar';
 const CORREO = CORREO_VENTAS;
 const INSTAGRAM_USUARIO = '@npsolutions.arg';
 const INSTAGRAM_URL = 'https://www.instagram.com/npsolutions.arg/';
-const DIRECCION_TALLER = 'Peyrredon 2732, Pilar, Buenos Aires, Argentina';
+const DIRECCION_TALLER = 'Pueyrredon 2732, Pilar, Buenos Aires, Argentina';
 const GOOGLE_MAPS_URL =
-  'https://www.google.com/maps/search/?api=1&query=Peyrredon+2732,+Pilar,+Buenos+Aires,+Argentina';
+  'https://www.google.com/maps/search/?api=1&query=Pueyrredon+2732,+Pilar,+Buenos+Aires,+Argentina';
 const LIMITE_MB = 4;
 const LIMITE_BYTES = LIMITE_MB * 1024 * 1024;
 const EXTENSIONES = ['.pdf', '.dxf', '.dwg', '.step', '.stp', '.png', '.jpg', '.jpeg'];
