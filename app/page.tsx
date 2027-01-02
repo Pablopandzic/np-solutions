@@ -10,7 +10,10 @@ import {
 
 const WHATSAPP_NUMERO = '5492304302622';
 const WHATSAPP_VISIBLE = '+54 9 2304 30-2622';
-const CORREO = 'adm.npsolutions@gmail.com';
+const CORREO_VENTAS = 'ventas@npsolutions.com.ar';
+const CORREO_PRODUCCION = 'produccion@npsolutions.com.ar';
+const CORREO_ADMINISTRACION = 'administracion@npsolutions.com.ar';
+const CORREO = CORREO_VENTAS;
 const INSTAGRAM_USUARIO = '@npsolutions.arg';
 const INSTAGRAM_URL = 'https://www.instagram.com/npsolutions.arg/';
 const DIRECCION_TALLER = 'Peyrredon 2732, Pilar, Buenos Aires, Argentina';
@@ -1258,9 +1261,19 @@ function SeccionCotizacion({
                 {WHATSAPP_VISIBLE}
               </a>
             </ContactoItem>
-            <ContactoItem titulo="Correo">
-              <a href={`mailto:${CORREO}`} className="break-all text-[#111110] transition-colors hover:text-[#9A7B4F]">
-                {CORREO}
+            <ContactoItem titulo="Ventas y cotizaciones">
+              <a href={`mailto:${CORREO_VENTAS}`} className="break-all text-[#111110] transition-colors hover:text-[#9A7B4F]">
+                {CORREO_VENTAS}
+              </a>
+            </ContactoItem>
+            <ContactoItem titulo="Producción y planos">
+              <a href={`mailto:${CORREO_PRODUCCION}`} className="break-all text-[#111110] transition-colors hover:text-[#9A7B4F]">
+                {CORREO_PRODUCCION}
+              </a>
+            </ContactoItem>
+            <ContactoItem titulo="Administración">
+              <a href={`mailto:${CORREO_ADMINISTRACION}`} className="break-all text-[#111110] transition-colors hover:text-[#9A7B4F]">
+                {CORREO_ADMINISTRACION}
               </a>
             </ContactoItem>
             <ContactoItem titulo="Instagram">
@@ -1503,11 +1516,26 @@ function PiePagina() {
               {WHATSAPP_VISIBLE}
             </a>
           </p>
-          <p className="mt-1.5 break-all text-xs">
-            <a href={`mailto:${CORREO}`} className="text-[#F5F4F0] transition-colors hover:text-[#C2A87E]">
-              {CORREO}
-            </a>
-          </p>
+          <div className="mt-2.5 space-y-1.5 break-all text-xs">
+            <p>
+              <span className="mr-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#9E9A92]">Ventas:</span>
+              <a href={`mailto:${CORREO_VENTAS}`} className="text-[#F5F4F0] transition-colors hover:text-[#C2A87E]">
+                {CORREO_VENTAS}
+              </a>
+            </p>
+            <p>
+              <span className="mr-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#9E9A92]">Prod.:</span>
+              <a href={`mailto:${CORREO_PRODUCCION}`} className="text-[#F5F4F0] transition-colors hover:text-[#C2A87E]">
+                {CORREO_PRODUCCION}
+              </a>
+            </p>
+            <p>
+              <span className="mr-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#9E9A92]">Admin.:</span>
+              <a href={`mailto:${CORREO_ADMINISTRACION}`} className="text-[#F5F4F0] transition-colors hover:text-[#C2A87E]">
+                {CORREO_ADMINISTRACION}
+              </a>
+            </p>
+          </div>
           <p className="mt-3 text-xs">
             <a
               href={INSTAGRAM_URL}
